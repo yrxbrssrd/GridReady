@@ -8,10 +8,12 @@ interface HeadlineProps {
   dc: DataCenter;
   report: FeasibilityReport;
   after: SimulationResult | null;
+  /** Estimated daily cost (CLP plus customers' outage risk) if connected without fixes. */
+  riskPerDayHkd?: number;
 }
 
 /** ISA-101 Level 1: the answer in one sentence, before any other number. */
-export function Headline({ grid, dc, report, after }: HeadlineProps) {
+export function Headline({ grid, dc, report, after, riskPerDayHkd = 0 }: HeadlineProps) {
   const site = grid.nodes.find((n) => n.id === dc.connectNodeId)?.name ?? dc.connectNodeId;
   const overloads = report.violations.filter((v) => v.severity === 'overload');
   const fixes = report.recommendations.filter((r) => FIX_KINDS.has(r.kind));
@@ -42,6 +44,9 @@ export function Headline({ grid, dc, report, after }: HeadlineProps) {
     <div className={`headline headline--${tone}`}>
       <p className="headline-text">{text}</p>
       <p className="headline-sub mono">{sub}</p>
+      {riskPerDayHkd > 0 && (
+        <p className="headline-risk mono">Connecting without fixes: about {fmtHkdM(riskPerDayHkd / 1e6)} a day in outage risk and equipment wear (estimate).</p>
+      )}
     </div>
   );
 }

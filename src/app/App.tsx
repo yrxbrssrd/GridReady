@@ -11,6 +11,7 @@ import {
   Timeline,
   TopBar,
   UtilizationChart,
+  fmtHkdM,
   fmtMw,
   fmtPct,
   utilColor,
@@ -25,6 +26,7 @@ import { useGridApp } from './useGridApp';
 import { DRAG_TYPE, PRESETS, Palette, type DcPreset } from './Palette';
 import { Stepper, type Step } from './Stepper';
 import { Headline } from './Headline';
+import { overloadCost, type OverloadCost } from '../costs/overload';
 import './app.css';
 
 /** Must match the phone layout media query in app.css. */
@@ -122,6 +124,33 @@ export function App() {
     return rows.sort((a, b) => b.peak - a.peak);
   }, [report, stepResult, app.step, app.grid]);
   const overloads = problems.filter((p) => p.severity === 'overload').length;
+
+  // What running over rating costs per day, on the grid as currently shown (estimates, see /method).
+  const costs = useMemo(() => {
+    const sim = app.after && !app.viewBefore ? app.after : app.before;
+    const map = new Map<string, OverloadCost>();
+    for (const p of problems) {
+      if (p.severity !== 'overload') continue;
+      const node = p.kind === 'node' ? app.grid.nodes.find((n) => n.id === p.id) : undefined;
+      const line = p.kind === 'line' ? app.grid.lines.find((l) => l.id === p.id) : undefined;
+      const rating = node?.capacityMw ?? line?.capacityMw;
+      if (!rating) continue;
+      const util = sim.steps.map((s) => (node ? s.nodes[p.id]?.utilization : s.lines[p.id]?.utilization) ?? 0);
+      if (!util.some((u) => u > 1)) continue;
+      const load = sim.steps.map((s) => (node ? s.nodes[p.id]?.loadMw ?? 0 : Math.abs(s.lines[p.id]?.flowMw ?? 0)));
+      map.set(p.id, overloadCost({ utilization: util, loadMw: load, ratingMw: rating, voltageKv: (node ?? line)!.voltageKv, transformer: Boolean(node), dayType: app.dayType }));
+    }
+    return map;
+  }, [problems, app.after, app.viewBefore, app.before, app.grid, app.dayType]);
+  const costTotal = useMemo(() => {
+    let clp = 0;
+    let customers = 0;
+    for (const c of costs.values()) {
+      clp += c.clpHkd;
+      customers += c.customerRiskHkd;
+    }
+    return { clp, customers };
+  }, [costs]);
 
   const highlightIds = hoverIds ?? app.highlightIds;
   const inspectorTitle =
@@ -317,7 +346,7 @@ export function App() {
           <SiteCard site={selectedSite} grid={app.grid} state={app.district.states?.[selectedSite.id]} onClose={() => app.setSelection(null)} />
         ) : activeDc ? (
           <>
-            {report && <Headline grid={app.baseGrid} dc={activeDc} report={report} after={app.after} />}
+            {report && <Headline grid={app.baseGrid} dc={activeDc} report={report} after={app.after} riskPerDayHkd={app.after ? 0 : costTotal.customers + costTotal.clp} />}
             <FeasibilityPanel
               grid={app.baseGrid}
               dataCenter={activeDc}
@@ -395,7 +424,18 @@ export function App() {
           <Dock
             title={report ? 'What breaks' : `Loaded at ${stepToTime(app.step)}`}
             className="bottom-problems"
-            aside={overloads > 0 ? <span className="bottom-count">{overloads} over rating</span> : undefined}
+            aside={
+              overloads > 0 ? (
+                <>
+                  {costTotal.customers > 0 && (
+                    <span className="bottom-cost mono" title="Estimated daily cost if run as is. See How it works.">
+                      If run as is: CLP {fmtHkdM(costTotal.clp / 1e6)} · outage risk {fmtHkdM(costTotal.customers / 1e6)} per day
+                    </span>
+                  )}
+                  <span className="bottom-count">{overloads} over rating</span>
+                </>
+              ) : undefined
+            }
           >
             <Problems
               grid={app.grid}
@@ -407,6 +447,7 @@ export function App() {
               onSelect={(id, kind) => app.setSelection({ id, kind })}
               onHover={(id) => setHoverIds(id ? [id] : null)}
               emptyText={report ? 'Nothing goes over its rating with this data center.' : `Nothing above 80% of its rating at ${stepToTime(app.step)}.`}
+              costs={costs}
             />
           </Dock>
           <Dock title="Day chart" className="bottom-chart">

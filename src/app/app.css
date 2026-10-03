@@ -419,3 +419,9 @@
 }
 /* The headline above states the verdict; the panel's own verdict box would repeat it. */
 .app-right .gr-verdict { display: none; }
+
+/* Overload costs (estimates, /method). */
+.problem-cost { display: flex; gap: 6px; font-size: 10.5px; color: #ffb4ad; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bottom-cost { font-size: 11px; color: #ffb4ad; margin-right: 8px; }
+.headline-risk { margin: 6px 0 0; font-size: 12px; color: #ffb4ad; }
+.dock--expanded .problem-cost { font-size: 13px; }
