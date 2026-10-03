@@ -16,6 +16,7 @@ This folder is the project's memory. It holds what every agent (Claude, GPT, Kim
 | [decisions.md](decisions.md) | Numbered decision log (D-01...), newest last, with the reason and what was rejected | Always |
 | [product.md](product.md) | Problem, users, pitch logic, demo script, judging criteria | Building anything user-facing, writing the pitch |
 | [domain-grid.md](domain-grid.md) | HK grid facts, CLP business model, ratings, data sources (verified vs estimate) | Engine, data, recommendations, any number shown in the UI |
+| [design.md](design.md) | UI design system: layout, tokens, map style. Mandatory for UI work | Any UI or map change |
 | [glossary.md](glossary.md) | Terms and units (MW, hosting capacity, N-1, DC power flow...) | When a term is unclear |
 | [lessons.md](lessons.md) | Things that went wrong or surprised us, and the fix | Before debugging, before repeating a setup step |
 | `notes/<agent>-notes.md` | Each agent's own append-only notes | Writing: your own file only. Reading: all |

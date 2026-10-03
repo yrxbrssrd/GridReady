@@ -130,7 +130,7 @@ export interface StepResult {
   step: number;
   totalDemandMw: number;
   totalGenerationMw: number;
-  /** Demand that could not be served because generation ran out. */
+  /** Demand that could not be served: generation ran out, or outages islanded it from the slack. */
   unservedMw: number;
   nodes: Record<string, NodeState>;
   lines: Record<string, LineState>;
@@ -203,7 +203,11 @@ export interface FeasibilityReport {
   hostingCapacityMw: number;
   /** Violations caused or worsened by this data centre, versus the same scenario without it. */
   violations: Violation[];
-  /** Ordered cheapest-effective first. Applying them together should make the placement feasible. */
+  /**
+   * Ordered cheapest-effective first. Two groups:
+   * - fix set (physical, applied together): transfer_load, upgrade_substation, reinforce_line, new_line.
+   * - alternatives (decisions, not applied): phase_load, connect_elsewhere, onsite_storage.
+   */
   recommendations: Recommendation[];
   /** Up to 3 other substations nearby that could host it, best first. */
   alternatives: Alternative[];

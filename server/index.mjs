@@ -17,7 +17,19 @@ const types = {
   '.geojson': 'application/geo+json',
 };
 
+// Optional handlers live in server/api/<name>.mjs and are loaded on first use.
+const apiRoutes = { 'POST /api/assist': './api/assist.mjs' };
+
 async function handleApi(req, res) {
+  const route = apiRoutes[`${req.method} ${req.url.split('?')[0]}`];
+  if (route) {
+    try {
+      const { default: handler } = await import(route);
+      return await handler(req, res);
+    } catch (err) {
+      if (err?.code !== 'ERR_MODULE_NOT_FOUND') throw err;
+    }
+  }
   if (req.url === '/api/health') {
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end('{"ok":true}');

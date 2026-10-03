@@ -15,23 +15,29 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 - **N-1 contract:** `ContingencyEngine` in `src/types/grid.ts` (T-05).
 - **Demo tour contract:** `DemoController` and `DemoBeat` in `src/types/demo.ts` (T-07). The UI implements the controller.
 - **Demo hook:** the app implements `DemoController` and exposes it as `window.gridDemo` (`src/app/demoController.ts`). T-07's `runTour(window.gridDemo)` drives the real app.
+- **Design system:** [`memory/design.md`](../memory/design.md). All UI work follows it.
+- **Assistant API:** `POST /api/assist` is routed by `server/index.mjs` to `server/api/assist.mjs` (T-11). The key comes only from the server env `ANTHROPIC_API_KEY`.
 - **Production server:** `npm run build && npm start` serves `dist/` on `PORT` (default 8080). `/api/*` is reserved for a future backend.
 
 ## Tasks
 
 | ID | Title | Owner | Branch | Status |
 |---|---|---|---|---|
-| T-01 | Grid simulation and feasibility engine | gpt | `gpt/grid-engine` | todo |
+| T-01 | Grid simulation and feasibility engine | gpt | `gpt/grid-engine` | merged |
 | T-02 | Interactive map, data-centre placement, day timeline | claude | `claude/map-ui` | merged (component); app wiring in T-09 |
 | T-03 | Real grid dataset (OSM 400kV + synthetic 132kV) | claude | `claude/grid-data` | merged |
 | T-04 | Feasibility panel, recommendations, before/after chart | claude | `claude/feasibility-ui` | merged (components); app wiring in T-09 |
 | T-08 | District layer: 11kV sites, capacity map, load transfers | claude | `claude/district-layer` | merged |
 | T-09 | App wiring: state, layout, DemoController, district LOD | claude | `claude/app` | merged |
+| T-10 | Engine in a Web Worker, latest-wins, memo, perf budget | gpt | `gpt/engine-worker` | todo (next) |
+| T-11 | Fix assistant: deterministic 3-4 bullets + optional LLM via /api/assist | gpt | `gpt/assistant` | todo |
+| T-12 | Design overhaul: docked layout, flat design system, restyle UI kit | claude | `claude/design` | in-progress |
+| T-13 | Map polish: flat style, DC connectors, labels, smooth heatmap, fast load | claude (sub-agent) | `claude/map-polish` | in-progress |
 | T-05 | N-1 contingency analysis | gpt | `gpt/n1-contingency` | todo (after T-01 merges) |
-| T-06 | Pitch, 90 s video script, judge Q&A | gpt | `gpt/pitch-script` | todo (no dependencies) |
+| T-06 | Pitch, 90 s video script, judge Q&A | gpt | `gpt/pitch-script` | merged |
 | T-07 | Scripted demo tour for recording the video | gpt | `gpt/demo-tour` | todo (after T-06) |
 
-**GPT queue, in order:** T-01 → T-06 → T-05 → T-07. Do them one at a time, each on a fresh branch from `origin/dev`, with a handoff note after each. If T-01 is waiting for review, go ahead with T-06.
+**GPT queue, in order (updated 2026-10-03):** T-10 → T-11 → T-05 → T-07. (T-01 and T-06 are merged.) Do them one at a time, each on a fresh branch from `origin/dev`, with a handoff note after each. If T-01 is waiting for review, go ahead with T-06.
 
 ### T-01 Grid simulation and feasibility engine
 - Owner: gpt
@@ -92,3 +98,17 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
   - Map LOD layer at district zoom, added after T-02 merges.
 - Files allowed: `src/district/**`, `scripts/build-district.mjs`, `src/data/district.generated.ts`, `src/data/grid.ts`.
 - Done when: the district model is generated and tested, the capacity map renders at district zoom, and a ≤ 30 MW data centre connects at 11kV.
+
+### T-10 Engine worker and performance
+- Owner: gpt · Branch: `gpt/engine-worker` · Scope: [docs/briefs/T-10-engine-worker.md](briefs/T-10-engine-worker.md)
+- Files allowed: `src/engine/**`, `src/worker/**`, `docs/handoff/gpt-T-10.md`, `memory/notes/gpt-notes.md`
+
+### T-11 Fix assistant
+- Owner: gpt · Branch: `gpt/assistant` · Scope: [docs/briefs/T-11-assistant.md](briefs/T-11-assistant.md)
+- Files allowed: `src/assistant/**`, `server/api/assist.mjs`, `docs/handoff/gpt-T-11.md`, `memory/notes/gpt-notes.md`
+
+### T-12 Design overhaul (Claude)
+- Files: `src/app/**`, `src/ui/**`, `index.html`. Follows `memory/design.md`.
+
+### T-13 Map polish (Claude sub-agent)
+- Files: `src/map/**`. Follows `memory/design.md`.
