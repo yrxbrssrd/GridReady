@@ -33,8 +33,8 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 | T-11 | Fix assistant: deterministic 3-4 bullets + optional LLM via /api/assist | gpt | `gpt/assistant` | merged (wired into the inspector) |
 | T-12 | Design overhaul: docked layout, flat design system, restyle UI kit | claude | `claude/design` | merged |
 | T-13 | Map polish: flat style, DC connectors, labels, smooth heatmap, fast load | claude (sub-agent) | `claude/map-polish` | merged |
-| T-14 | Grid coverage: researched 132kV/400kV assets into the builder | gpt | `gpt/grid-coverage` | todo (after T-11; research file ready) |
-| T-05 | N-1 contingency analysis | gpt | `gpt/n1-contingency` | todo (after T-01 merges) |
+| T-14 | Grid coverage: researched 132kV/400kV assets into the builder | gpt | `gpt/grid-coverage` | merged |
+| T-05 | N-1 contingency analysis | gpt | `gpt/n1-contingency` | merged (UI wiring pending) |
 | T-06 | Pitch, 90 s video script, judge Q&A | gpt | `gpt/pitch-script` | merged |
 | T-07 | Scripted demo tour for recording the video | gpt | `gpt/demo-tour` | todo (after T-06) |
 
