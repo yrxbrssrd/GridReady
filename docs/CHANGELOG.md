@@ -4,6 +4,9 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Merge T-12: docked IDE-style layout (scene, viewport, inspector, bottom dock with Assistant / Day chart / Issues), flat design system (`memory/design.md`), interim rule-based assistant bullets (to be replaced by T-11).
+- Merge T-01 engine (GPT) and T-06 pitch (GPT).
+
 - Merge T-09: the real app. Map, feasibility panel, timeline, day chart, scenario controls, basemap toggle. District view from zoom 11.6 shows 11kV sites, feeders and a 3D capacity map. Small data centres (30 MW or less) connect at 11kV. Load transfers are offered before upgrades. `window.gridDemo` implements DemoController.
 
 - Merge T-02 map layer (`src/map`): MapLibre grid map with Dark / Streets / Satellite basemaps, an offline HK outline and districts, utilization colours, pulsing overloads, draggable data centres, tooltips. Preview at `/preview/map.html`.

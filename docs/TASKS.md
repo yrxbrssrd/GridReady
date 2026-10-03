@@ -31,7 +31,7 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 | T-09 | App wiring: state, layout, DemoController, district LOD | claude | `claude/app` | merged |
 | T-10 | Engine in a Web Worker, latest-wins, memo, perf budget | gpt | `gpt/engine-worker` | todo (next) |
 | T-11 | Fix assistant: deterministic 3-4 bullets + optional LLM via /api/assist | gpt | `gpt/assistant` | todo |
-| T-12 | Design overhaul: docked layout, flat design system, restyle UI kit | claude | `claude/design` | in-progress |
+| T-12 | Design overhaul: docked layout, flat design system, restyle UI kit | claude | `claude/design` | merged |
 | T-13 | Map polish: flat style, DC connectors, labels, smooth heatmap, fast load | claude (sub-agent) | `claude/map-polish` | in-progress |
 | T-05 | N-1 contingency analysis | gpt | `gpt/n1-contingency` | todo (after T-01 merges) |
 | T-06 | Pitch, 90 s video script, judge Q&A | gpt | `gpt/pitch-script` | merged |
