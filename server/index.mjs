@@ -53,7 +53,9 @@ async function serveStatic(req, res) {
   }
   try {
     const body = await readFile(file);
-    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
+    // Vite fingerprints everything under assets/, so it never changes: cache it for a year. Always revalidate the HTML.
+    const cache = file.includes(`${join(root, 'assets')}`) ? 'public, max-age=31536000, immutable' : 'no-cache';
+    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'cache-control': cache });
     res.end(body);
   } catch {
     res.writeHead(404);
