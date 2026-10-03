@@ -3,24 +3,20 @@
 //   node scripts/fetch-osm.mjs     # refresh scripts/osm-hk-power.json (optional)
 //   node scripts/build-grid.mjs
 //
-// Real (source 'osm'): 400kV substation and plant locations, 400kV routes and topology.
-// Estimated (source 'synthetic'): which OSM substations act as 132kV district substations,
-// all ratings, all demand. See memory/domain-grid.md for the numbers and their sources.
+// Locations and topology: OSM plus sourced manual additions in scripts/data/clp-assets.json.
+// Unpublished 132kV roles, connections, ratings and demand remain estimates. The manifest
+// distinguishes confidence and the one documented transformer nameplate from model assumptions.
 
 import { readFileSync, writeFileSync } from 'node:fs';
+import { build } from 'vite';
+import { inClpArea, km, round } from './data/geo.mjs';
 
 const osm = JSON.parse(readFileSync(new URL('./osm-hk-power.json', import.meta.url))).elements;
+const assets = JSON.parse(readFileSync(new URL('./data/clp-assets.json', import.meta.url)));
+const extraRoutes = JSON.parse(readFileSync(new URL('./data/osm-routes.json', import.meta.url))).routes;
 
 const PEAK_MW = 7477; // Local maximum demand 2021 (memory/domain-grid.md)
 
-const km = (a, b) => {
-  const r = Math.PI / 180;
-  const dLat = (b[1] - a[1]) * r;
-  const dLon = (b[0] - a[0]) * r;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLon / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(h));
-};
-const round = (x, d = 5) => Number(x.toFixed(d));
 const center = (e) =>
   e.lat !== undefined ? [e.lon, e.lat] : [(e.bounds.minlon + e.bounds.maxlon) / 2, (e.bounds.minlat + e.bounds.maxlat) / 2];
 // Deterministic pseudo-random in [0, 1) from a string, so rebuilds are stable.
@@ -98,6 +94,19 @@ for (const [k, p] of pos) {
     }
   }
 }
+// A mapped route may end just outside a station footprint. The sourced terminal pairing prevents
+// tracing through that gap into a different station and counting the same route twice.
+for (const asset of assets.links.filter(a => !a.retainTraced && a.voltageKv === 400 && a.osmWayIds?.length === 1)) {
+  const way = lineWays.find(w => w.id === asset.osmWayIds[0]);
+  const from = nodeById.get(asset.fromId), to = nodeById.get(asset.toId);
+  if (!way || !from || !to) continue;
+  let ends = [way.geometry[0], way.geometry.at(-1)];
+  if (km(center(ends[0]), from.lngLat) > km(center(ends[1]), from.lngLat)) ends.reverse();
+  if (km(center(ends[0]), from.lngLat) < 1.5 && km(center(ends[1]), to.lngLat) < 1.5) {
+    terminalOf.set(key(ends[0]), from.id);
+    terminalOf.set(key(ends[1]), to.id);
+  }
+}
 const routes = new Map();
 for (const [start, from] of terminalOf) {
   const prev = new Map([[start, null]]);
@@ -130,7 +139,7 @@ const lines = [];
 const addLine = (from, to, voltageKv, capacityMw, lengthKm, extra = {}) => {
   const [a, b] = [from, to];
   lines.push({
-    id: `${a}--${b}`,
+    id: lines.some(l => l.id === `${a}--${b}`) ? `${a}--${b}--${voltageKv}` : `${a}--${b}`,
     from: a,
     to: b,
     voltageKv,
@@ -146,15 +155,7 @@ for (const r of routes.values()) {
   addLine(r.from, r.to, 400, 4000, r.lengthKm, { path, source: 'osm' });
 }
 
-// 400kV links missing from OSM (urban underground cables and the Daya Bay link). Routes are straight-line guesses.
-for (const [a, b] of [
-  ['lai_chi_kok_400', 'yau_ma_tei_400'],
-  ['yau_ma_tei_400', 'tai_wan_400'],
-  ['tai_wan_400', 'tsz_wan_shan_400'],
-  ['daya_bay', 'tai_po_400'],
-]) {
-  addLine(a, b, 400, a === 'daya_bay' ? 2000 : 2000, km(nodeById.get(a).lngLat, nodeById.get(b).lngLat) * 1.2, { source: 'manual' });
-}
+// Missing and researched links are applied from the manifest after resolving primary substations.
 
 // ---------- 132kV district substations (synthetic role on real OSM sites) ----------
 
@@ -238,58 +239,217 @@ for (const n of northern) {
   sub132.push(node);
 }
 
-// 132kV network (synthetic): each district substation has a double-circuit cable to its nearest
-// 400kV substation or plant, plus a single cable to its nearest 132kV neighbour, forming meshes.
-const nearest = (n, candidates) =>
-  candidates
-    .filter((c) => c.id !== n.id)
-    .map((c) => ({ c, d: km(n.lngLat, c.lngLat) }))
-    .sort((a, b) => a.d - b.d)[0];
-const seen = new Set(lines.map((l) => [l.from, l.to].sort().join('|')));
-const add132 = (a, b, capacityMw, planned, circuits = 2) => {
-  const k = [a.id, b.id].sort().join('|');
+// ---------- researched assets, preserving stable demo ids ----------
+const assetNodeIds = {}, assetLineIds = {};
+const claimed = new Set();
+const sizing = new Map();
+const idChanges = [];
+for (const asset of assets.nodes) {
+  if (asset.retainExisting) {
+    if (!nodeById.has(asset.id)) throw new Error(`Missing retained node ${asset.id}`);
+    assetNodeIds[asset.id] = asset.id;
+    continue;
+  }
+  if (!asset.borderWayId && !inClpArea(asset.lngLat)) throw new Error(`Asset outside CLP model area: ${asset.id}`);
+  let node = nodeById.get(asset.id);
+  const replaced = asset.replaces?.map(id => nodeById.get(id)).find(Boolean);
+  if (!node && replaced) {
+    node = replaced;
+    nodeById.delete(node.id);
+    idChanges.push(`${node.id} -> ${asset.id}`);
+    node.id = asset.id;
+  }
+  if (!node && asset.kind === 'substation' && asset.voltageKv === 132) {
+    // Only replace an unclaimed legacy aggregate. Never merge two distinct researched stations
+    // just because approximate coordinates coincide (e.g. TKO 137's planned bulk/primary sites).
+    node = sub132.filter(n => !claimed.has(n.id) && !assets.nodes.some(a => a.id === n.id))
+      .map(n => ({ n, d: km(n.lngLat, asset.lngLat) })).filter(x => x.d <= 0.6)
+      .sort((a, b) => a.d - b.d || a.n.id.localeCompare(b.n.id))[0]?.n;
+  }
+  if (!node) {
+    node = { id: asset.id, capacityMw: 120 };
+    nodes.push(node);
+    if (asset.kind === 'substation' && asset.voltageKv === 132) sub132.push(node);
+  }
+  Object.assign(node, {
+    name: asset.name, kind: asset.kind, voltageKv: asset.voltageKv, lngLat: asset.lngLat,
+    district: asset.district, source: 'manual', planned: asset.status !== 'existing',
+  });
+  if (asset.kind === 'import') Object.assign(node, { capacityMw: asset.capacityMw, importMw: asset.importMw });
+  nodeById.set(node.id, node);
+  claimed.add(node.id);
+  sizing.set(node.id, asset);
+  assetNodeIds[asset.id] = node.id;
+}
+
+// Resolve route geometry before locating boundary import equivalents. Keep only the Hong Kong leg;
+// the neighbouring-grid overlay owns the rest. Joins across unmapped gaps remain manual/inferred.
+const wayPath = id => extraRoutes.find(r => r.id === id)?.path
+  ?? osm.find(e => e.id === id)?.geometry?.map(p => [p.lon, p.lat]);
+function routePath(asset) {
+  const from = nodeById.get(assetNodeIds[asset.fromId] ?? asset.fromId);
+  let cursor = from.lngLat;
+  const path = [];
+  for (const id of asset.osmWayIds ?? []) {
+    const points = wayPath(id)?.map(p => [...p]);
+    if (!points?.length) throw new Error(`Missing OSM route ${id}`);
+    if (km(cursor, points[0]) > km(cursor, points.at(-1))) points.reverse();
+    path.push(...points);
+    cursor = points.at(-1);
+  }
+  if (asset.clipToArea) {
+    const firstOutside = path.findIndex(p => !inClpArea(p));
+    if (firstOutside <= 0) throw new Error(`Route must start inside CLP area: ${asset.id}`);
+    const a = path[firstOutside - 1], b = path[firstOutside];
+    let low = 0, high = 1;
+    const point = t => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+    for (let i = 0; i < 40; i++) {
+      const mid = (low + high) / 2;
+      if (inClpArea(point(mid))) low = mid; else high = mid;
+    }
+    const proxy = point(low).map(v => round(v));
+    proxy[1] = round(proxy[1] - 0.00005); // retain a small south-of-border margin after rounding
+    path.splice(firstOutside, path.length, proxy);
+    nodeById.get(asset.toId).lngLat = proxy;
+  }
+  return path;
+}
+const pair = (a, b, kv) => `${[a, b].sort().join('|')}|${kv}`;
+for (const asset of assets.links) {
+  if (asset.include === false) continue;
+  const from = assetNodeIds[asset.fromId] ?? asset.fromId, to = assetNodeIds[asset.toId] ?? asset.toId;
+  const existing = lines.find(l => pair(l.from, l.to, l.voltageKv) === pair(from, to, asset.voltageKv));
+  if (asset.retainTraced) {
+    if (!existing) throw new Error(`Missing retained route ${asset.id}`);
+    assetLineIds[asset.id] = existing.id;
+    continue;
+  }
+  const a = nodeById.get(from), b = nodeById.get(to);
+  if (!a || !b) throw new Error(`Unknown researched endpoint ${asset.id}`);
+  const path = asset.osmWayIds ? [a.lngLat, ...routePath(asset), b.lngLat] : undefined;
+  // Clipping can move the boundary proxy, so refresh the last point.
+  if (path) path[path.length - 1] = b.lngLat;
+  const length = path ? path.slice(1).reduce((sum, p, i) => sum + km(path[i], p), 0) : km(a.lngLat, b.lngLat) * 1.3;
+  if (existing && !asset.parallel) lines.splice(lines.indexOf(existing), 1);
+  addLine(from, to, asset.voltageKv, asset.capacityMw ?? (asset.voltageKv === 400 ? 4000 : 360), length, {
+    id: existing && !asset.parallel ? existing.id : `researched_${asset.id}`,
+    source: 'manual', ...(path ? { path: path.map(p => p.map(v => round(v))) } : {}),
+    ...(asset.status !== 'existing' ? { planned: true } : {}),
+  });
+  const line = lines.at(-1);
+  // These lower-voltage overhead routes have greater series reactance than underground feeders.
+  if (asset.voltageKv === 132 && asset.osmWayIds) line.reactancePu = round(Math.max(0.5, length) * 0.001, 6);
+  assetLineIds[asset.id] = line.id;
+}
+
+// Allocate exactly the historical model peak, including the Northern Metropolis assumptions.
+// The pre-existing population/intensity and site-weight rules are retained, now across the new sites.
+function allocate(total, entries, weight) {
+  const totalTenths = Math.round(total * 10);
+  const sum = entries.reduce((s, n) => s + weight(n), 0);
+  const rows = entries.map(n => {
+    const exact = totalTenths * weight(n) / sum;
+    return { n, units: Math.floor(exact), fraction: exact % 1 };
+  });
+  let remainder = totalTenths - rows.reduce((s, r) => s + r.units, 0);
+  for (const row of [...rows].sort((a, b) => b.fraction - a.fraction || a.n.id.localeCompare(b.n.id))) {
+    if (remainder-- > 0) row.units++;
+  }
+  return rows.map(({ n, units }) => [n, units / 10]);
+}
+const budgets = allocate(PEAK_MW, districts.map(d => ({ ...d, id: d.name })), d => d.pop * d.weight);
+for (const [district, budget] of budgets) {
+  const own = sub132.filter(n => n.district === district.name);
+  const reserved = own.filter(n => sizing.get(n.id)?.baselinePeakMw !== undefined);
+  for (const n of reserved) n.peakDemandMw = sizing.get(n.id).baselinePeakMw;
+  const remaining = budget - reserved.reduce((s, n) => s + n.peakDemandMw, 0);
+  const variable = own.filter(n => !reserved.includes(n));
+  const weight = n => sizing.get(n.id)?.demandWeight ?? (n.id === 'wan_po_road' ? 2.5 : 1);
+  for (const [n, peak] of allocate(remaining, variable, weight)) n.peakDemandMw = peak;
+  for (const n of own) {
+    const actualCapacity = sizing.get(n.id)?.capacityMva;
+    n.capacityMw = actualCapacity ?? (n.planned ? 120 : Math.max(60, Math.ceil(n.peakDemandMw / (0.55 + 0.3 * hash01(n.id)) / 30) * 30));
+    n.demandProfile ??= district.profile;
+    if (n.peakDemandMw > n.capacityMw * 0.85) throw new Error(`Demand exceeds documented capacity: ${n.id}`);
+  }
+}
+
+// Fill remaining network gaps explicitly as synthetic connections. Distant island stations use
+// 132kV relays rather than imaginary Lantau 400kV stations or long direct feeders across the sea.
+const seen = new Set(lines.map(l => pair(l.from, l.to, l.voltageKv)));
+const nearest = (n, candidates) => candidates.filter(c => c.id !== n.id)
+  .map(c => ({ c, d: km(n.lngLat, c.lngLat) })).sort((a, b) => a.d - b.d || a.c.id.localeCompare(b.c.id))[0];
+function add132(a, b, capacityMw, circuits = 2) {
+  const k = pair(a.id, b.id, 132);
   if (seen.has(k)) return;
   seen.add(k);
-  addLine(a.id, b.id, 132, capacityMw, km(a.lngLat, b.lngLat) * 1.3 * (2 / circuits), { source: 'synthetic', ...(planned ? { planned: true } : {}) });
-  // Length stays geographic; only the reactance reflects the circuit count.
-  const l = lines[lines.length - 1];
-  l.lengthKm = round(km(a.lngLat, b.lngLat) * 1.3, 1);
-};
-const lantau = new Set(['tung_chung_town', 'hzmb', 'chek_lap_kok_airport', 'cheung_chau_north']);
-const pennys = nodeById.get('pennys_bay');
-for (const s of sub132) {
-  // Lantau is supplied across the water from Castle Peak, and locally from Penny's Bay.
-  const up = lantau.has(s.id) ? { c: nodeById.get('castle_peak') } : nearest(s, feeders400);
-  add132(up.c, s, 360, s.planned);
-  const peer = nearest(s, sub132);
-  if (peer && peer.d < 6) add132(s, peer.c, 300, s.planned || peer.c.planned, 1);
+  const distance = km(a.lngLat, b.lngLat) * 1.3;
+  addLine(a.id, b.id, 132, capacityMw, distance * 2 / circuits, {
+    source: 'synthetic', ...(a.planned || b.planned ? { planned: true } : {}),
+  });
+  lines.at(-1).lengthKm = round(distance, 1);
 }
-add132(pennys, nodeById.get('tung_chung_town'), 300);
+const connected = [];
+for (const n of [...sub132].sort((a, b) => nearest(a, feeders400).d - nearest(b, feeders400).d)) {
+  const up = nearest(n, feeders400);
+  if (up.d <= 12) add132(up.c, n, 360);
+  else {
+    const relay = nearest(n, connected);
+    if (!relay || relay.d > 12) throw new Error(`No plausible local feeder for ${n.id}`);
+    add132(relay.c, n, 360);
+  }
+  connected.push(n);
+  const peer = nearest(n, sub132);
+  if (peer && peer.d < 6) add132(n, peer.c, 300, 1);
+}
 
-// 400kV substation transformer capacity (estimate): 240 MVA units, enough for 1.3x the peak it feeds.
-const fed = new Map();
-for (const l of lines.filter((x) => x.voltageKv === 132)) {
-  const [hi, lo] = nodeById.get(l.from).voltageKv === 400 ? [l.from, l.to] : [l.to, l.from];
-  if (nodeById.get(hi).voltageKv !== 400) continue;
-  fed.set(hi, (fed.get(hi) ?? 0) + (nodeById.get(lo).peakDemandMw ?? 0));
+// Use the actual engine for baseline sizing, avoiding a second, subtly different power-flow solver.
+// Vite is an existing development dependency; build in memory, without a server or output artifacts.
+const virtual = 'virtual:grid-baseline';
+const bundled = await build({
+  configFile: false, logLevel: 'silent',
+  plugins: [{ name: 'grid-baseline', resolveId: id => id === virtual ? virtual : undefined,
+    load: id => id === virtual ? `export { simulateDay } from ${JSON.stringify(new URL('../src/engine/simulation.ts', import.meta.url).pathname)};
+      export { demandProfiles, dataCenterProfiles } from ${JSON.stringify(new URL('../src/data/profiles.ts', import.meta.url).pathname)};` : undefined }],
+  build: { write: false, minify: false, lib: { entry: virtual, formats: ['es'] }, rolldownOptions: { input: virtual } },
+});
+const { simulateDay, demandProfiles, dataCenterProfiles } = await import(`data:text/javascript;base64,${Buffer.from(bundled[0].output[0].code).toString('base64')}`);
+// Seed non-zero transformer ratings, then keep the existing 240 MVA / 1.3x sizing rule on actual throughput.
+for (const n of nodes) if (n.kind === 'substation' && n.voltageKv === 400) n.capacityMw = 480;
+const grid = { nodes, lines, demandProfiles, dataCenterProfiles };
+const scenario = { dayType: 'summer_peak', demandScale: 1, dataCenters: [], outages: [] };
+const baseline = simulateDay(grid, scenario);
+for (const n of nodes.filter(n => n.kind === 'substation' && n.voltageKv === 400)) {
+  const peak = Math.max(...baseline.steps.map(s => s.nodes[n.id].loadMw));
+  n.capacityMw = Math.max(480, Math.ceil(peak * 1.3 / 240) * 240);
 }
-for (const n of nodes) {
-  if (n.kind === 'substation' && n.voltageKv === 400) n.capacityMw = Math.max(480, Math.ceil(((fed.get(n.id) ?? 0) * 1.3) / 240) * 240);
+// Cable circuit counts/ratings are unpublished. Size the estimated aggregate corridors in 60 MW
+// increments with baseline operating margin; do not alter impedances or the documented nameplate rating.
+for (const line of lines) {
+  const peak = Math.max(...baseline.steps.map(s => Math.abs(s.lines[line.id].flowMw)));
+  line.capacityMw = Math.max(line.capacityMw, Math.ceil(peak / 0.78 / 60) * 60);
 }
+const checked = simulateDay(grid, scenario);
+const overloaded = checked.violations.filter(v => v.severity === 'overload');
+if (overloaded.length || checked.violations.length > 10 || checked.steps.some(s => s.unservedMw > 1e-6)) {
+  throw new Error(`Baseline quality gate: ${JSON.stringify(checked.violations)}`);
+}
+for (const n of nodes) if (n.source === 'manual' && !inClpArea(n.lngLat)) throw new Error(`Manual node outside CLP: ${n.id}`);
 
 // ---------- write ----------
-
 const header = `// GENERATED by scripts/build-grid.mjs. Do not edit by hand.
-// Locations and 400kV topology: OpenStreetMap (ODbL). Ratings, 132kV roles and demand: estimates.
-// See memory/domain-grid.md.
+// Locations/routes: OpenStreetMap (ODbL) and scripts/data/clp-assets.json. Confidence stays in that manifest.
+// Missing topology, demand, and ratings are estimates except Ho To West's documented total nameplate.
 import type { GridLine, GridNode } from '../types/grid';
 `;
 const body = `
-export const generatedNodes: GridNode[] = ${JSON.stringify(nodes, null, 0).replace(/},{/g, '},\n  {')};
+export const generatedNodes: GridNode[] = ${JSON.stringify(nodes).replace(/},{/g, '},\n  {')};
 
-export const generatedLines: GridLine[] = ${JSON.stringify(lines, null, 0).replace(/},{/g, '},\n  {')};
+export const generatedLines: GridLine[] = ${JSON.stringify(lines).replace(/},{/g, '},\n  {')};
+
+export const researchedNodeIds: Record<string, string> = ${JSON.stringify(assetNodeIds)};
+export const researchedLineIds: Record<string, string> = ${JSON.stringify(assetLineIds)};
 `;
 writeFileSync(new URL('../src/data/hk-grid.generated.ts', import.meta.url), header + body);
-
-const totalPeak = nodes.reduce((s, n) => s + (n.peakDemandMw ?? 0), 0);
-console.log(`nodes ${nodes.length} (400kV ${nodes.filter((n) => n.voltageKv === 400).length}, 132kV subs ${sub132.length}), lines ${lines.length} (osm ${lines.filter((l) => l.source === 'osm').length}), peak demand ${Math.round(totalPeak)} MW`);
+console.log(JSON.stringify({ nodes: nodes.length, lines: lines.length, peakDemandMw: round(nodes.reduce((s, n) => s + (n.peakDemandMw ?? 0), 0), 1),
+  baselineWarnings: checked.violations.length, idChanges, assetNodeIds, assetLineIds }, null, 2));
