@@ -81,11 +81,11 @@ describe('elementName', () => {
 
 describe('utilColor', () => {
   it('hits the stops exactly and clamps outside', () => {
-    expect(utilColor(0)).toBe('#8f99a3');
+    expect(utilColor(0)).toBe('#3fb950');
     expect(utilColor(0.8)).toBe('#e3a33a');
     expect(utilColor(1)).toBe('#f85149');
     expect(utilColor(2)).toBe('#b62324');
-    expect(utilColor(-1)).toBe('#8f99a3');
+    expect(utilColor(-1)).toBe('#3fb950');
   });
   it('interpolates between stops', () => {
     expect(utilColor(0.9)).not.toBe(utilColor(0.8));

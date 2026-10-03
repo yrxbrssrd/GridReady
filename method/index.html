@@ -65,7 +65,7 @@
       <p>Data centers have three load shapes: <em>flat</em>, <em>AI training</em> (near full load around the clock) and <em>cloud</em> (follows business hours).</p>
 
       <h2 id="verdict"><span class="n">03</span>Verdict and spare capacity</h2>
-      <p>Every substation and line has a rating. <strong>Utilization</strong> is load divided by rating. On the map, equipment stays grey while it's healthy. It turns amber at 80% and red above 100%.</p>
+      <p>Every substation and line has a rating. <strong>Utilization</strong> is load divided by rating. On the map, equipment is green while it's healthy. It turns amber at 80% and red above 100%.</p>
       <ul>
         <li><strong>Hosting capacity</strong> is the largest data center that fits at a substation without pushing anything over its rating at any time of day. It's found by repeating the full simulation with bigger and bigger loads (bisection to 5 MW).</li>
         <li><strong>Feasible</strong> means nothing new goes over rating. <strong>Feasible with upgrades</strong> means the proposed fixes clear every overload. <strong>Not feasible</strong> means even the fixes can't make it work, or demand would go unserved.</li>

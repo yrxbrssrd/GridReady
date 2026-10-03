@@ -62,12 +62,12 @@ describe('utilizationColor', () => {
 
   it('is green when lightly loaded and red when overloaded', () => {
     expect(utilizationColor(0.3)).toMatch(/^#[0-9a-f]{6}$/);
-    expect(utilizationColor(0)).toBe('#8f99a3');
+    expect(utilizationColor(0)).toBe('#3fb950');
     expect(utilizationColor(1.5)).toBe(UTILIZATION_COLOR_STOPS[UTILIZATION_COLOR_STOPS.length - 1][1]);
   });
 
   it('clamps below zero and handles NaN', () => {
-    expect(utilizationColor(-1)).toBe('#8f99a3');
+    expect(utilizationColor(-1)).toBe('#3fb950');
     expect(utilizationColor(Number.NaN)).toBe(NEUTRAL_COLOR);
   });
 

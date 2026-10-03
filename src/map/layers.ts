@@ -160,8 +160,8 @@ const overloaded: ExpressionSpecification = ['>', U, 1];
  */
 const mix = (lo: number, hi: number): ExpressionSpecification => ['interpolate', ['linear'], U, 0.6, lo, 0.8, hi];
 
-/** Opacity: 0.75 when light, 1 when loaded; neutral (no step data) a little stronger so the grid still reads. */
-export const loadOpacity: ExpressionSpecification = ['case', ['<', U, 0], 0.85, mix(0.75, 1)];
+/** Opacity: 0.9 when light, 1 when loaded; neutral (no step data) a little stronger so the grid still reads. */
+export const loadOpacity: ExpressionSpecification = ['case', ['<', U, 0], 0.9, mix(0.9, 1)];
 
 /**
  * 'state' follows feature-state u. 'hi' is the loaded size, for layers that only show loaded elements: a
@@ -170,7 +170,7 @@ export const loadOpacity: ExpressionSpecification = ['case', ['<', U, 0], 0.85, 
 type Load = 'state' | 'hi';
 
 /**
- * Line width by voltage and load. Light: 400kV 2.2px, 132kV 1.3px. Loaded (u >= 0.8): 3.2px and 2.2px.
+ * Line width by voltage and load. Light: 400kV 2.8px, 132kV 1.7px. Loaded (u >= 0.8): 3.6px and 2.5px.
  * A little wider in the district view. Zoom must be the outer interpolation (MapLibre rule).
  */
 function lineWidth(add = 0, factor = 1, load: Load = 'state'): ExpressionSpecification {
@@ -180,7 +180,7 @@ function lineWidth(add = 0, factor = 1, load: Load = 'state'): ExpressionSpecifi
     ['*', ['match', ['get', 'kv'], 400, pick(l400, h400), pick(l132, h132)], factor],
     add,
   ];
-  return ['interpolate', ['linear'], ['zoom'], 9, w(1.7, 1, 2.8, 1.8), 11, w(2.2, 1.3, 3.2, 2.2), 13, w(2.2, 1.3, 3.2, 2.2), 16, w(3, 1.8, 4.2, 3)];
+  return ['interpolate', ['linear'], ['zoom'], 9, w(2.2, 1.3, 3, 2), 11, w(2.8, 1.7, 3.6, 2.5), 13, w(2.8, 1.7, 3.6, 2.5), 16, w(3.6, 2.3, 4.6, 3.3)];
 }
 
 /** Node radius by zoom, 5% smaller when light and 15% larger when loaded. */
