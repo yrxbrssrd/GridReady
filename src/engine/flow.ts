@@ -17,8 +17,17 @@ function factor(matrix: Float64Array, size: number) {
     }
     for (let i = k + 1; i < size; i++) {
       const multiplier = matrix[i * size + k] /= matrix[k * size + k];
+      if (multiplier === 0) continue;
       for (let j = k + 1; j < size; j++) matrix[i * size + j] -= multiplier * matrix[k * size + j];
     }
+  }
+  // Store the nonzero triangular entries once. Grid matrices often remain
+  // sparse after elimination; scanning every zero for each daily step wastes work.
+  const lower = Array.from({ length: size }, () => [] as number[]);
+  const upper = Array.from({ length: size }, () => [] as number[]);
+  for (let i = 0; i < size; i++) {
+    for (let j = 0; j < i; j++) if (matrix[i * size + j] !== 0) lower[i].push(j);
+    for (let j = i + 1; j < size; j++) if (matrix[i * size + j] !== 0) upper[i].push(j);
   }
   return (rhs: Float64Array) => {
     const result = rhs.slice();
@@ -28,10 +37,10 @@ function factor(matrix: Float64Array, size: number) {
       result[pivots[k]] = value;
     }
     for (let i = 0; i < size; i++) {
-      for (let j = 0; j < i; j++) result[i] -= matrix[i * size + j] * result[j];
+      for (const j of lower[i]) result[i] -= matrix[i * size + j] * result[j];
     }
     for (let i = size - 1; i >= 0; i--) {
-      for (let j = i + 1; j < size; j++) result[i] -= matrix[i * size + j] * result[j];
+      for (const j of upper[i]) result[i] -= matrix[i * size + j] * result[j];
       result[i] /= matrix[i * size + i];
     }
     return result;
