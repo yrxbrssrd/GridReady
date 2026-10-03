@@ -1,0 +1,251 @@
+.app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.app > .gm-root {
+  position: absolute;
+  inset: 0;
+}
+
+/* The UI kit's TopBar sits on top of the map. */
+.app > .gr-topbar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 5;
+}
+
+.app-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.app-seg {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+.app-seg button,
+.app-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+.app-seg button.is-on {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.app-btn {
+  border: 1px solid var(--hairline-strong);
+  color: var(--text);
+  background: var(--surface);
+}
+.app-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+.app-btn.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.app-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.app-panel {
+  position: absolute;
+  top: 84px;
+  right: 12px;
+  bottom: 112px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.app-panel > * {
+  pointer-events: auto;
+}
+.app-note {
+  width: 380px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--glass);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+}
+
+.app-card {
+  position: absolute;
+  top: 84px;
+  left: 12px;
+  z-index: 4;
+  width: 320px;
+}
+
+.app-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  max-width: 420px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--glass);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.app-hint b {
+  color: var(--text);
+}
+
+.app-legend {
+  position: absolute;
+  left: 12px;
+  bottom: 112px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.app-legend-extra {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--glass);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  backdrop-filter: blur(12px);
+}
+.sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-left: 4px;
+}
+.sw-ok {
+  background: #2ecc71;
+}
+.sw-no {
+  background: #b8323f;
+}
+
+.app-chart {
+  position: absolute;
+  left: 12px;
+  right: 404px;
+  bottom: 112px;
+  z-index: 4;
+  background: var(--glass-strong);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius);
+  padding: 12px 14px 6px;
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+
+.app-timeline {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+}
+
+.app-source {
+  position: absolute;
+  right: 14px;
+  bottom: 96px;
+  z-index: 2;
+  font-size: 10.5px;
+  color: var(--dim);
+  pointer-events: none;
+}
+
+.site-card {
+  background: var(--glass-strong);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+.site-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.site-card-kind {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.site-card-name {
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.site-card-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.site-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 12px 0 8px;
+}
+.site-card dt {
+  color: var(--muted);
+}
+.site-card dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.site-card-est {
+  font-size: 10.5px;
+  color: var(--dim);
+}
+.site-card-foot {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--dim);
+  line-height: 1.4;
+}

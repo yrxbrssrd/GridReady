@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { DataCenter, GridModel, LngLat, StepResult } from '../types/grid';
 import type { Basemap } from './basemap';
+import type { DistrictOverlay } from './district';
 import { GridMapController, type GridMapApi, type SelectKind } from './controller';
 import './gridMap.css';
 
-export type { Basemap, GridMapApi, SelectKind };
+export type { Basemap, DistrictOverlay, GridMapApi, SelectKind };
 
 export interface GridMapProps {
   grid: GridModel;
@@ -24,12 +25,14 @@ export interface GridMapProps {
   onReady?: (api: GridMapApi) => void;
   /** Basemap style. Default 'dark'. Offline, any of them falls back to a bundled HK outline. */
   basemap?: Basemap;
+  /** District (11kV) layer, shown from DISTRICT_MIN_ZOOM. Pass a stable object (useMemo). */
+  district?: DistrictOverlay | null;
   className?: string;
 }
 
 /** Full-size map of the grid. Fills its parent, which must have a height. */
 export function GridMap(props: GridMapProps) {
-  const { grid, step, dataCenters, highlightIds, selectedId, basemap = 'dark', className } = props;
+  const { grid, step, dataCenters, highlightIds, selectedId, basemap = 'dark', district, className } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const ctrlRef = useRef<GridMapController | null>(null);
@@ -52,6 +55,7 @@ export function GridMap(props: GridMapProps) {
       ctrl.setDataCenters(p.dataCenters);
       ctrl.setHighlight(p.highlightIds);
       ctrl.setSelected(p.selectedId);
+      ctrl.setDistrict(p.district ?? null);
     }, 0);
     return () => {
       clearTimeout(timer);
@@ -66,6 +70,7 @@ export function GridMap(props: GridMapProps) {
   useEffect(() => ctrlRef.current?.setDataCenters(dataCenters), [dataCenters]);
   useEffect(() => ctrlRef.current?.setHighlight(highlightIds), [highlightIds]);
   useEffect(() => ctrlRef.current?.setSelected(selectedId), [selectedId]);
+  useEffect(() => ctrlRef.current?.setDistrict(district ?? null), [district]);
 
   return (
     <div className={className ? `gm-root ${className}` : 'gm-root'}>

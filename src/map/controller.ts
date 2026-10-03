@@ -3,6 +3,7 @@ import './maplibreWorker';
 import type { CameraTarget } from '../types/demo';
 import type { DataCenter, GridModel, LngLat, StepResult } from '../types/grid';
 import { FALLBACK_STYLE, addDistricts, firstLabelLayerId, styleFor, tuneBasemap, type Basemap } from './basemap';
+import { addDistrictLayers, buildDistrictData, setDistrictData, SITE_HIT_LAYERS, siteTooltip, type DistrictOverlay } from './district';
 import { nearestSubstation } from './geo';
 import {
   INITIAL_BOUNDS,
@@ -19,13 +20,17 @@ import {
 } from './layers';
 import { lineTooltip, nodeTooltip } from './tooltip';
 
-export type SelectKind = 'node' | 'line' | 'datacenter' | null;
+export type SelectKind = 'node' | 'line' | 'datacenter' | 'site' | null;
 
 export interface GridMapApi {
   /** Animated camera move. Resolves on moveend (or when interrupted by another move). */
   flyTo(target: CameraTarget, durationMs: number): Promise<void>;
   /** Fit the camera to all grid nodes. */
   fitGrid(): void;
+  /** Current zoom, for level-of-detail decisions in the app. */
+  getZoom(): number;
+  /** Subscribe to camera zoom changes. Returns an unsubscribe function. */
+  onZoom(cb: (zoom: number) => void): () => void;
 }
 
 export interface ControllerCallbacks {
@@ -73,6 +78,7 @@ export class GridMapController {
   private dataCenters: DataCenter[] = [];
   private highlight = new Set<string>();
   private selected: string | null = null;
+  private district: DistrictOverlay | null = null;
 
   /* Feature-state caches, indexed by numeric feature id. */
   private nodeTarget = new Float32Array(0);
@@ -83,7 +89,7 @@ export class GridMapController {
   private appliedFlags = new Map<string, { hl: boolean; sel: boolean }>();
 
   private markers = new Map<string, DcMarker>();
-  private hovered: { kind: 'node' | 'line'; id: string } | null = null;
+  private hovered: { kind: 'node' | 'line' | 'site'; id: string } | null = null;
   private lastPointer: { x: number; y: number } | null = null;
 
   constructor(
@@ -101,7 +107,16 @@ export class GridMapController {
       attributionControl: { compact: true },
       fadeDuration: 150,
     });
-    this.api = { flyTo: (t, ms) => this.flyTo(t, ms), fitGrid: () => this.fitGrid() };
+    this.api = {
+      flyTo: (t, ms) => this.flyTo(t, ms),
+      fitGrid: () => this.fitGrid(),
+      getZoom: () => this.map.getZoom(),
+      onZoom: (cb) => {
+        const handler = () => cb(this.map.getZoom());
+        this.map.on('zoomend', handler);
+        return () => this.map.off('zoomend', handler);
+      },
+    };
 
     this.loadBasemap();
     this.map.on('error', (e) => {
@@ -165,6 +180,19 @@ export class GridMapController {
     this.selected = id ?? null;
     if (this.styleReady) this.applyFlags();
     this.applyMarkerClasses();
+  }
+
+  /** District (11kV) overlay: local sites, feeders and the capacity map. null hides it. */
+  setDistrict(overlay: DistrictOverlay | null): void {
+    this.district = overlay;
+    this.applyDistrict();
+  }
+
+  private applyDistrict(): void {
+    if (!this.styleReady || !this.grid) return;
+    const empty = { model: { sites: [], feeders: [], districts: [] }, states: null, cells: [], requestMw: 0 };
+    setDistrictData(this.map, buildDistrictData(this.grid, this.district ?? empty));
+    if (this.hovered?.kind === 'site') this.refreshTooltip();
   }
 
   /** Switches the basemap. Grid sources and layers are re-added on the next style.load. */
@@ -252,6 +280,7 @@ export class GridMapController {
     const labelsBefore = fallback ? undefined : firstLabelLayerId(this.map);
     if (!fallback) tuneBasemap(this.map, this.basemap);
     addDistricts(this.map, fallback ? 'fallback' : this.basemap, labelsBefore);
+    addDistrictLayers(this.map, labelsBefore);
     addGridToStyle(this.map, this.geom, {
       labels: !fallback,
       lightBasemap: !fallback && this.basemap === 'streets',
@@ -259,6 +288,7 @@ export class GridMapController {
     });
     this.resetStateCaches();
     this.applyAll(true);
+    this.applyDistrict();
     if (!this.readyFired) {
       this.readyFired = true;
       this.callbacks().onReady?.(this.api);
@@ -439,7 +469,9 @@ export class GridMapController {
 
   /* ---------- pointer ---------- */
 
-  private hitTest(point: { x: number; y: number }): { kind: 'node' | 'line'; id: string } | null {
+  private hoveredSiteProps: Record<string, unknown> | null = null;
+
+  private hitTest(point: { x: number; y: number }): { kind: 'node' | 'line' | 'site'; id: string } | null {
     if (!this.styleReady) return null;
     const box = (pad: number): [PointLike, PointLike] => [
       [point.x - pad, point.y - pad],
@@ -447,6 +479,11 @@ export class GridMapController {
     ];
     const node = this.map.queryRenderedFeatures(box(6), { layers: NODE_HIT_LAYERS })[0];
     if (node) return { kind: 'node', id: String(node.properties.id) };
+    const site = this.map.queryRenderedFeatures(box(5), { layers: SITE_HIT_LAYERS })[0];
+    if (site) {
+      this.hoveredSiteProps = site.properties;
+      return { kind: 'site', id: String(site.properties.id) };
+    }
     const line = this.map.queryRenderedFeatures(box(2), { layers: LINE_HIT_LAYERS })[0];
     if (line) return { kind: 'line', id: String(line.properties.id) };
     return null;
@@ -495,7 +532,9 @@ export class GridMapController {
     const h = this.hovered;
     if (!h || !this.grid || !this.geom) return;
     let html = '';
-    if (h.kind === 'node') {
+    if (h.kind === 'site') {
+      if (this.hoveredSiteProps) html = siteTooltip(this.hoveredSiteProps);
+    } else if (h.kind === 'node') {
       const node = this.geom.nodeById.get(h.id);
       if (node) html = nodeTooltip(node, this.step);
     } else {
