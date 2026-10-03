@@ -15,9 +15,11 @@ The human (project owner) has final say over everything, including this file.
 
 ## 2. Branches
 
+> **`dev` is the development branch and the priority.** All work starts from `dev` and lands in `dev`. `main` is a release branch: it only ever receives `dev`, and **only the orchestrator (Claude) can merge `dev` into `main`.** No other agent may merge, push or open a merge request into `main` under any circumstances.
+
 ```
-main            stable, always demoable. Orchestrator only.
-└── dev         integration branch. Orchestrator only.
+main            release branch, always demoable. Receives only dev, merged by the orchestrator.
+└── dev         development branch. All features merge here first. Orchestrator merges.
     ├── gpt/<feature>
     ├── kimi/<feature>
     ├── glm/<feature>
@@ -57,7 +59,7 @@ The main checkout `~/Code/hackathon-hongkong` belongs to the orchestrator.
 3. **Build.** Small commits, imperative subjects under 72 chars, prefixed with the task ID: `T-03 Add bandpass filter`.
 4. **Hand off.** When done (or blocked), write `docs/handoff/<agent>-<task-id>.md` (template in section 6), commit it, push the branch, and stop. Do not start new work until the orchestrator assigns it.
 5. **Review and merge.** The orchestrator runs the quality pass (section 7), merges into `dev` with `--no-ff`, updates `docs/CHANGELOG.md`, `docs/TASKS.md` and `docs/ISSUES.md`, and deletes the branch.
-6. **Release.** When `dev` is demoable, the orchestrator merges `dev` into `main` and pushes.
+6. **Release.** When `dev` is demoable and passes the quality bar, the orchestrator, and only the orchestrator, merges `dev` into `main` and pushes. Nothing reaches `main` any other way: no feature branch, hotfix or direct commit goes to `main`. A fix for `main` is made on a feature branch, merged into `dev`, then released.
 
 ## 5. Shared files and ownership
 
@@ -121,7 +123,15 @@ You are <agent> in a multi-agent team. Follow ./INSTRUCTIONS.md exactly.
 Your branch prefix is <agent>/. Your current task is in docs/TASKS.md.
 ```
 
-## 9. Rules of thumb
+## 9. CI/CD (planned)
+
+CI/CD may be added later. When it is:
+
+- Pipelines run on feature branches and `dev`. A red pipeline blocks the merge into `dev`.
+- Merges into `main` may trigger deployment. This is the main reason `main` only receives `dev`, and only from the orchestrator.
+- Do not add or edit pipeline config (`.gitlab-ci.yml` and similar) unless a task assigns it to you.
+
+## 10. Rules of thumb
 
 - When in doubt, stop and ask in your handoff note rather than guess.
 - Prefer finishing a narrow task over starting a broad one.
