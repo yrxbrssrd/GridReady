@@ -20,9 +20,9 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 | ID | Title | Owner | Branch | Status |
 |---|---|---|---|---|
 | T-01 | Grid simulation and feasibility engine | gpt | `gpt/grid-engine` | todo |
-| T-02 | Interactive map, data-centre placement, day timeline | claude | `claude/map-ui` | todo |
-| T-03 | Real grid dataset (OSM 400kV + synthetic 132kV) | claude | `claude/grid-data` | todo |
-| T-04 | Feasibility panel, recommendations, before/after chart | claude | `claude/feasibility-ui` | todo (after T-01, T-02) |
+| T-02 | Interactive map, data-centre placement, day timeline | claude | `claude/map-ui` | in-progress |
+| T-03 | Real grid dataset (OSM 400kV + synthetic 132kV) | claude | `claude/grid-data` | merged |
+| T-04 | Feasibility panel, recommendations, before/after chart | claude | `claude/feasibility-ui` | in-progress |
 | T-05 | N-1 contingency analysis | gpt | `gpt/n1-contingency` | todo (after T-01 merges) |
 | T-06 | Pitch, 90 s video script, judge Q&A | gpt | `gpt/pitch-script` | todo (no dependencies) |
 | T-07 | Scripted demo tour for recording the video | gpt | `gpt/demo-tour` | todo (after T-06) |

@@ -4,6 +4,8 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Merge T-03: real HK grid (71 nodes, 113 lines). 400kV topology from OSM, synthetic 132kV, estimated ratings and demand. `scripts/build-grid.mjs` regenerates it.
+
 - Assign GPT T-05 (N-1), T-06 (pitch and video script) and T-07 (demo tour). Add `ContingencyEngine` and `src/types/demo.ts` contracts.
 
 - Add shared long-term memory folder `memory/` and wire it into INSTRUCTIONS.md section 0 and 5a.

@@ -51,3 +51,15 @@ out geom;
 
 - CLP publishes no district-level demand. Allocate about 7.5 GW of peak by district population, weighted by commercial floor area.
 - Sector split [S]: residential 28%, commercial 39%, infrastructure and public 29%.
+
+## The model in `src/data/` (T-03, 2026-10-03)
+
+- **Built by:** `scripts/build-grid.mjs` from `scripts/osm-hk-power.json`. Full details are in `docs/handoff/claude-T-03.md`.
+- **Real (`source: 'osm'`):** 11 routes traced from OSM 400kV line geometry, connecting Castle Peak, Black Point and 8 OSM 400kV substations, plus the locations of the 55 district substation sites.
+- **Manual:** 400kV cables to Yau Ma Tei and Tai Wan, which are missing from OSM; the Daya Bay link to Tai Po (1,300 MW import); the Northern Metropolis nodes `lok_ma_chau_loop`, `san_tin` (planned) and `sandy_ridge` (planned).
+- [E] **Synthetic:**
+  - the 132kV role of each district site
+  - every 132kV cable
+  - every rating
+  - demand: 7,477 MW allocated by 2021 census population × an intensity weight
+- **Baseline at peak:** a few 132kV elements at 80 to 85%, none above 100%. A large data centre in the Northern Metropolis overloads `sandy_ridge` / `san_tin`, which is the demo story.
