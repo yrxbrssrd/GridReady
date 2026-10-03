@@ -1,8 +1,8 @@
-# Hackathon Hong Kong
+# Grid Feasibility (working name)
 
-Hackathon project, built by a team of AI agents (Claude, GPT, Kimi, GLM) working in parallel.
+Hackathon project (Urbanization track, CLP). An interactive map of the CLP grid: drop a data centre, see what overloads over a simulated day, and get costed recommendations. Built by a team of AI agents (Claude, GPT, Kimi, GLM) working in parallel.
 
-**Contributors and agents: read [INSTRUCTIONS.md](INSTRUCTIONS.md) first.**
+**Contributors and agents: read [INSTRUCTIONS.md](INSTRUCTIONS.md) section 0 first.** It points to the shared long-term memory in [memory/](memory/README.md).
 
 - Task board: [docs/TASKS.md](docs/TASKS.md)
 - Changelog: [docs/CHANGELOG.md](docs/CHANGELOG.md)
@@ -10,4 +10,23 @@ Hackathon project, built by a team of AI agents (Claude, GPT, Kimi, GLM) working
 
 ## Setup
 
-_To be filled once the stack is chosen._
+Requires Node 20+.
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173
+npm test           # vitest, includes the engine contract test
+npm run typecheck
+```
+
+## Deploy
+
+Production: https://kuular.site/hackathon-oct-3/ via GitLab CI on `main`. See [docs/DEPLOY.md](docs/DEPLOY.md).
+
+### Manual (single project, any VPS)
+
+```bash
+npm ci && npm run build && PORT=8080 npm start
+```
+
+`server/index.mjs` serves `dist/` with no dependencies, and reserves `/api/*` for a backend if one is ever needed.

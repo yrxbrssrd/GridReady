@@ -1,0 +1,71 @@
+# Release pipeline. Runs on `main` only (the release branch; see INSTRUCTIONS.md).
+# Secrets are GitLab CI/CD variables (Protected + Masked), never in this file:
+#   SSH_PRIVATE_KEY (File), SSH_KNOWN_HOSTS (File), SSH_USER, SSH_HOST, DEPLOY_PATH (/srv/gridready/app)
+# Same deploy user and key as kuular.site. Setup steps: docs/DEPLOY.md.
+
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  BASE_PATH: /hackathon-oct-3/
+
+default:
+  image: node:24-alpine
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+
+.npm: &npm
+  - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+
+test:
+  stage: test
+  script:
+    - *npm
+    - npm run typecheck
+    - npm test -- --maxWorkers=1
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+build:
+  stage: build
+  script:
+    - *npm
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+deploy:
+  stage: deploy
+  image: alpine:3.20
+  needs:
+    - job: build
+      artifacts: true
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - tr -d '\r' < "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+    - tail -c1 ~/.ssh/id_ed25519 | read -r _ || echo >> ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    - tr -d '\r' < "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+    - ssh-keygen -lf ~/.ssh/id_ed25519
+  script:
+    # The built app plus the server and the one source module it imports. --relative keeps their paths.
+    - rsync -az --delete --relative -e "ssh -i ~/.ssh/id_ed25519"
+        dist/ server/ src/assistant/validation.mjs package.json
+        "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+  environment:
+    name: production
+    url: https://kuular.site/hackathon-oct-3/
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

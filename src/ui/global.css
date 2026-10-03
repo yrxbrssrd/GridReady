@@ -1,0 +1,46 @@
+/* Design tokens. See memory/design.md. Flat, square, compact. */
+:root {
+  --bg: #0d0f12;
+  --panel: #14171b;
+  --panel-2: #1a1e23;
+  --panel-3: #20252b;
+  --line: #262b31;
+  --line-2: #333941;
+  --text: #d6dbe1;
+  --muted: #8a929b;
+  --dim: #5f6770;
+  --accent: #4c9eff;
+  --accent-bg: rgba(76, 158, 255, 0.12);
+  --ok: #3fb950;
+  --warn: #d29922;
+  --bad: #f85149;
+  --ok-bg: rgba(63, 185, 80, 0.1);
+  --warn-bg: rgba(210, 153, 34, 0.1);
+  --bad-bg: rgba(248, 81, 73, 0.1);
+  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --r: 2px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t: 140ms;
+
+  /* Aliases kept for older component code. */
+  --surface: var(--panel-2);
+  --surface-hover: var(--panel-3);
+  --hairline: var(--line);
+  --hairline-strong: var(--line-2);
+  --radius: 0;
+  --radius-sm: var(--r);
+
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+::selection { background: var(--accent-bg); }
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
