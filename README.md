@@ -14,7 +14,9 @@ Requires Node 20+.
 
 ```bash
 npm ci
-npm run dev        # http://localhost:5173
+cp .env.example .env   # optional: add ANTHROPIC_API_KEY for the AI briefing
+npm run dev:api    # terminal 1: API on :8080, reads .env
+npm run dev        # terminal 2: http://localhost:5173 (forwards /api to :8080)
 npm test           # vitest, includes the engine contract test
 npm run typecheck
 ```

@@ -41,7 +41,7 @@ browser → nginx (kuular.site)
 
 ## AI briefing key
 
-`/api/briefing` uses `ANTHROPIC_API_KEY` from `/srv/gridready/gridready.env`, model `claude-opus-5-5` (override with `BRIEFING_MODEL`). Without a key, or if the API is unreachable from the Moscow VPS, it returns the rule-based briefing.
+`/api/briefing` uses `ANTHROPIC_API_KEY` from `/srv/gridready/gridready.env`, model `claude-opus-5-5` (override with `BRIEFING_MODEL`). Without a key, or if the API is unreachable from the Moscow VPS, it returns the rule-based briefing. To route through a proxy in a supported region, set `ANTHROPIC_BASE_URL` (e.g. `https://my-relay.example.com`) in the same env file; the server appends `/v1/messages`.
 
 ## Releasing
 
