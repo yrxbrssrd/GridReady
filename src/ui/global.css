@@ -1,0 +1,16 @@
+:root {
+  --bg: #0b0f14;
+  --panel: #121821;
+  --border: #1f2a37;
+  --text: #e6edf3;
+  --muted: #8b98a5;
+  --ok: #2ecc71;
+  --warn: #f5a623;
+  --bad: #ff4d4f;
+  --accent: #4da3ff;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }

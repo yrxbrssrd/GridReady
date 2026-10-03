@@ -51,3 +51,6 @@ npm-debug.log*
 data/raw/
 *.mp4
 *.mov
+
+# TypeScript build cache
+*.tsbuildinfo
