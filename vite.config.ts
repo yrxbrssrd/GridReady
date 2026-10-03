@@ -10,12 +10,22 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   plugins: [react()],
   build: {
+    // MapLibre alone is about 1 MB minified (278 KB gzipped); it is split out and cached, so the warning is noise.
+    chunkSizeWarningLimit: 1100,
     rollupOptions: {
       input: {
         main: page('./index.html'),
         method: page('./method/index.html'),
         data: page('./data/index.html'),
         about: page('./about/index.html'),
+      },
+      output: {
+        // MapLibre and React change rarely; separate chunks stay cached across app releases.
+        manualChunks(id) {
+          if (id.includes('node_modules/maplibre-gl')) return 'maplibre';
+          if (id.includes('node_modules/react')) return 'react';
+          return undefined;
+        },
       },
     },
   },

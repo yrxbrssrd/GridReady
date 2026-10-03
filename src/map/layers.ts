@@ -194,6 +194,12 @@ function nodeRadiusExpr(add = 0, factor = 1, load: Load = 'state'): ExpressionSp
 const HALO_OPACITY: ExpressionSpecification = ['interpolate', ['linear'], U, 0.8, 0, 0.85, 0.22, 1, 0.32, 1.2, 0.4];
 
 const TRANSPARENT = 'rgba(0,0,0,0)';
+/**
+ * Hidden-but-drawn opacity for layers that appear later (applied fixes). MapLibre skips layers at opacity 0, so
+ * their WebGL programs would compile on first show, a ~0.1-0.5 s hitch at the demo's key moment. Drawing them
+ * at load (with transparent colours) compiles the shaders up front.
+ */
+export const WARM_OPACITY = 0.001;
 
 export function gridLayers(withLabels: boolean, lightBasemap = false): LayerSpecification[] {
   const nodeStroke = lightBasemap ? '#ffffff' : COLOR.bg;
@@ -265,7 +271,7 @@ export function gridLayers(withLabels: boolean, lightBasemap = false): LayerSpec
         'line-color': ['case', isState('up'), COLOR.upgrade, TRANSPARENT],
         'line-width': lineWidth(6, 2.5, 'hi'),
         'line-blur': lineWidth(4, 2, 'hi'),
-        'line-opacity': 0,
+        'line-opacity': WARM_OPACITY,
         'line-opacity-transition': { duration: 700, delay: 0 },
       },
     },
@@ -279,7 +285,7 @@ export function gridLayers(withLabels: boolean, lightBasemap = false): LayerSpec
         'line-color': ['case', isState('up'), COLOR.upgrade, TRANSPARENT],
         'line-width': lineWidth(0, 0.8, 'hi'),
         'line-offset': lineWidth(1.5, 1, 'hi'),
-        'line-opacity': 0,
+        'line-opacity': WARM_OPACITY,
         'line-opacity-transition': { duration: 700, delay: 0 },
       },
     },
@@ -364,7 +370,7 @@ export function gridLayers(withLabels: boolean, lightBasemap = false): LayerSpec
         'circle-color': ['case', isState('up'), COLOR.upgrade, TRANSPARENT],
         'circle-radius': nodeRadiusExpr(12, 1.4, 'hi'),
         'circle-blur': 1,
-        'circle-opacity': 0,
+        'circle-opacity': WARM_OPACITY,
         'circle-opacity-transition': { duration: 700, delay: 0 },
         'circle-pitch-alignment': 'viewport',
       },
@@ -379,7 +385,7 @@ export function gridLayers(withLabels: boolean, lightBasemap = false): LayerSpec
         'circle-radius': nodeRadiusExpr(5, 1, 'hi'),
         'circle-stroke-width': 2,
         'circle-stroke-color': ['case', isState('up'), COLOR.upgrade, TRANSPARENT],
-        'circle-stroke-opacity': 0,
+        'circle-stroke-opacity': WARM_OPACITY,
         'circle-stroke-opacity-transition': { duration: 700, delay: 0 },
         'circle-pitch-alignment': 'viewport',
       },

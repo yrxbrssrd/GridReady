@@ -34,6 +34,7 @@ import {
   INITIAL_BOUNDS,
   LAYER,
   LINE_HIT_LAYERS,
+  WARM_OPACITY,
   NODE_HIT_LAYERS,
   SRC_DC_LINKS,
   SRC_LINES,
@@ -285,7 +286,7 @@ export class GridMapController {
     this.upgraded = new Set(ids ?? []);
     if (!this.styleReady) return;
     this.applyFlags();
-    const visible = this.upgraded.size > 0 ? 1 : 0;
+    const visible = this.upgraded.size > 0 ? 1 : WARM_OPACITY;
     if (this.map.getLayer(LAYER.lineUpgrade)) this.map.setPaintProperty(LAYER.lineUpgrade, 'line-opacity', visible * 0.95);
     if (this.map.getLayer(LAYER.nodeUpgrade)) this.map.setPaintProperty(LAYER.nodeUpgrade, 'circle-stroke-opacity', visible);
     if (this.map.getLayer(LAYER.lineUpgradeGlow)) this.map.setPaintProperty(LAYER.lineUpgradeGlow, 'line-opacity', visible * 0.55);
