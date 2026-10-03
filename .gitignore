@@ -1,0 +1,53 @@
+# Model-local instruction files (each agent keeps its own, never committed)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+OPENCODE.md
+opencode.json
+.opencode/
+AGENTS.md
+KIMI.md
+.kimi/
+GLM.md
+.glm/
+GPT.md
+CODEX.md
+.codex/
+GEMINI.md
+.cursor/
+.cursorrules
+.aider*
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+dist/
+build/
+.next/
+*.log
+npm-debug.log*
+
+# Local data / large artifacts
+data/raw/
+*.mp4
+*.mov
