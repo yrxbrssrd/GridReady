@@ -20,7 +20,7 @@ export async function polish(bullets: Advice[], context: PolishContext): Promise
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const request = async (): Promise<PolishResult> => {
-      const response = await fetch('/api/assist', {
+      const response = await fetch(`${import.meta.env.BASE_URL}api/assist`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ bullets, context }), signal: controller.signal,
       });

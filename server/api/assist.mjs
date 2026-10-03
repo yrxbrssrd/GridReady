@@ -74,11 +74,22 @@ async function rewrite(bullets, context, key) {
   }
 }
 
+/**
+ * Client address for rate limiting. Forwarded headers are spoofable, so they are used only when
+ * TRUST_PROXY=1 (the app sits behind our own nginx), and then only the last hop nginx appended.
+ */
+function clientIp(req) {
+  if (process.env.TRUST_PROXY === '1') {
+    const hops = String(req.headers['x-forwarded-for'] ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (hops.length) return hops[hops.length - 1];
+  }
+  return req.socket.remoteAddress ?? 'unknown';
+}
+
 /** POST /api/assist. The optional provider key is read only in this server module. */
 export default async function assist(req, res) {
   if (req.method !== 'POST') return reply(res, 405, { error: 'method not allowed' }, { allow: 'POST' });
-  // Forwarded headers are untrusted. Configure a trusted proxy before changing this policy.
-  if (!allow(req.socket.remoteAddress ?? 'unknown')) {
+  if (!allow(clientIp(req))) {
     req.resume();
     return reply(res, 429, { error: 'try again shortly' }, { 'retry-after': '1' });
   }

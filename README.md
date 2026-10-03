@@ -19,7 +19,11 @@ npm test           # vitest, includes the engine contract test
 npm run typecheck
 ```
 
-## Deploy (single project, e.g. a VPS)
+## Deploy
+
+Production: https://kuular.site/hackathon-oct-3/ via GitLab CI on `main`. See [docs/DEPLOY.md](docs/DEPLOY.md).
+
+### Manual (single project, any VPS)
 
 ```bash
 npm ci && npm run build && PORT=8080 npm start
