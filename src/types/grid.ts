@@ -51,6 +51,10 @@ export interface GridNode {
   importMw?: number;
   /** true for planned/future assets, drawn dashed. Included in simulation. */
   planned?: boolean;
+  /** Where the location and topology came from. 'synthetic' = generated estimate, not a real asset. */
+  source?: 'osm' | 'synthetic' | 'manual';
+  /** District the node serves, for labels. */
+  district?: string;
 }
 
 export interface GridLine {
@@ -64,6 +68,9 @@ export interface GridLine {
   reactancePu: number;
   lengthKm: number;
   planned?: boolean;
+  /** Real route for drawing (from OSM). If absent, draw a straight line between the two nodes. Ignored by the engine. */
+  path?: LngLat[];
+  source?: 'osm' | 'synthetic' | 'manual';
 }
 
 export interface GridModel {
