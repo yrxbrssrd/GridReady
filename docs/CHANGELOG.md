@@ -4,6 +4,8 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Assign GPT T-05 (N-1), T-06 (pitch and video script) and T-07 (demo tour). Add `ContingencyEngine` and `src/types/demo.ts` contracts.
+
 - Add shared long-term memory folder `memory/` and wire it into INSTRUCTIONS.md section 0 and 5a.
 - Lock the idea: grid feasibility map for the Urbanization (CLP) track. Add `docs/PLAN.md`.
 - Scaffold Vite + React + TypeScript + MapLibre app, zero-dependency production server, vitest.

@@ -11,6 +11,8 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 - **Engine entry point:** `src/engine/index.ts` exports `simulateDay`, `assessDataCenter`, `hostingCapacity`, `applyRecommendations`.
 - **Grid dataset:** `src/data/grid.ts` exports `hkGrid: GridModel`. Ids are unique across nodes and lines.
 - **Contract test:** `src/contract.test.ts`. Every branch keeps it green.
+- **N-1 contract:** `ContingencyEngine` in `src/types/grid.ts` (T-05).
+- **Demo tour contract:** `DemoController` and `DemoBeat` in `src/types/demo.ts` (T-07). The UI implements the controller.
 - **Production server:** `npm run build && npm start` serves `dist/` on `PORT` (default 8080). `/api/*` is reserved for a future backend.
 
 ## Tasks
@@ -21,6 +23,11 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 | T-02 | Interactive map, data-centre placement, day timeline | claude | `claude/map-ui` | todo |
 | T-03 | Real grid dataset (OSM 400kV + synthetic 132kV) | claude | `claude/grid-data` | todo |
 | T-04 | Feasibility panel, recommendations, before/after chart | claude | `claude/feasibility-ui` | todo (after T-01, T-02) |
+| T-05 | N-1 contingency analysis | gpt | `gpt/n1-contingency` | todo (after T-01 merges) |
+| T-06 | Pitch, 90 s video script, judge Q&A | gpt | `gpt/pitch-script` | todo (no dependencies) |
+| T-07 | Scripted demo tour for recording the video | gpt | `gpt/demo-tour` | todo (after T-06) |
+
+**GPT queue, in order:** T-01 → T-06 → T-05 → T-07. Do them one at a time, each on a fresh branch from `origin/dev`, with a handoff note after each. If T-01 is waiting for review, go ahead with T-06.
 
 ### T-01 Grid simulation and feasibility engine
 - Owner: gpt
@@ -49,3 +56,24 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 - Scope: verdict, hosting capacity, violation list, recommendation cards, "apply fixes" via `applyRecommendations`, and a large before/after utilization chart across the day.
 - Files allowed: `src/app/**`, `src/ui/**`.
 - Done when: the demo script in PLAN.md runs end to end on `dev`.
+
+### T-05 N-1 contingency analysis
+- Owner: gpt
+- Branch: `gpt/n1-contingency`
+- Scope: [docs/briefs/T-05-n1-contingency.md](briefs/T-05-n1-contingency.md)
+- Files allowed: `src/engine/**`, `docs/handoff/gpt-T-05.md`, `memory/notes/gpt-notes.md`
+- Done when: `checkN1` is exported, tested, and runs under 1 s on the full grid.
+
+### T-06 Pitch, video script, Q&A
+- Owner: gpt
+- Branch: `gpt/pitch-script`
+- Scope: [docs/briefs/T-06-pitch-script.md](briefs/T-06-pitch-script.md)
+- Files allowed: `docs/pitch/**`, `docs/handoff/gpt-T-06.md`, `memory/notes/gpt-notes.md`
+- Done when: `video-90s.md`, `pitch-3min.md` and `qa.md` are pushed.
+
+### T-07 Scripted demo tour
+- Owner: gpt
+- Branch: `gpt/demo-tour`
+- Scope: [docs/briefs/T-07-demo-tour.md](briefs/T-07-demo-tour.md)
+- Files allowed: `src/demo/**`, `docs/handoff/gpt-T-07.md`, `memory/notes/gpt-notes.md`
+- Done when: `tour` and `runTour` are exported and tested with a fake controller, with a runtime of 85 to 90 s.

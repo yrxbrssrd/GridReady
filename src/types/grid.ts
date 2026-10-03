@@ -198,3 +198,32 @@ export interface GridEngine {
   /** Returns a new grid with the recommendations' upgrades applied. Never mutates its input. */
   applyRecommendations(grid: GridModel, recommendations: Recommendation[]): GridModel;
 }
+
+/* ---------- N-1 contingency analysis (task T-05). Not part of GridEngine until T-05 merges. ---------- */
+
+export interface ContingencyResult {
+  /** The line or node taken out of service. */
+  outageId: string;
+  outageType: ElementType;
+  /** Violations with this element out, compared against the same scenario with it in service. */
+  violations: Violation[];
+  /** Peak unserved demand over the day with this element out (islanding). */
+  unservedMw: number;
+}
+
+export interface N1Report {
+  /** true when no single outage causes an overload or unserved demand. */
+  secure: boolean;
+  /** Every contingency that causes an overload or unserved demand, worst first. */
+  failures: ContingencyResult[];
+  /** Number of contingencies checked. */
+  checked: number;
+}
+
+export interface ContingencyEngine {
+  /**
+   * Takes each element out in turn (all lines and substations, or only elementIds if given),
+   * simulates the day, and reports the outages that break the grid.
+   */
+  checkN1(grid: GridModel, scenario: Scenario, elementIds?: string[]): N1Report;
+}

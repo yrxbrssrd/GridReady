@@ -31,9 +31,11 @@ An interactive map of the CLP grid (Kowloon and New Territories). Drop a data ce
 
 | Path | Owner | Notes |
 |---|---|---|
-| `src/types/grid.ts` | Orchestrator | The contract. Change only via a handoff-note proposal. |
+| `src/types/*.ts` | Orchestrator | The contract. Change only via a handoff-note proposal. |
 | `src/contract.test.ts` | Orchestrator | Every engine must pass it. |
-| `src/engine/**` | **GPT** (T-01) | The current file is a stub to be replaced entirely. |
+| `src/engine/**` | **GPT** (T-01, T-05) | The current file is a stub to be replaced entirely. |
+| `src/demo/**` | **GPT** (T-07) | Scripted tour. Talks to the UI only through `src/types/demo.ts`. |
+| `docs/pitch/**` | **GPT** (T-06) | Pitch, video script, Q&A. |
 | `src/data/**` | Claude (T-03) | Grid dataset and profiles. |
 | `src/app/**`, `src/map/**`, `src/ui/**`, `src/main.tsx` | Claude (T-02, T-04) | UI. |
 | `server/**`, `package.json`, configs, `docs/*` (except handoffs) | Orchestrator | Ask in the handoff note for new dependencies. |
