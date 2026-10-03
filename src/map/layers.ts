@@ -150,12 +150,12 @@ const overloaded: ExpressionSpecification = ['>', U, 1];
 
 /**
  * How much an element is "under load": 0 below u = 0.6 (and for neutral, u < 0), 1 from u = 0.8.
- * Lightly loaded elements recede (thin, 55% opacity); loaded ones get thicker and fully opaque.
+ * Lightly loaded elements recede (thinner, 75% opacity); loaded ones get thicker and fully opaque.
  */
 const mix = (lo: number, hi: number): ExpressionSpecification => ['interpolate', ['linear'], U, 0.6, lo, 0.8, hi];
 
-/** Opacity: 0.55 when light, 1 when loaded; neutral (no step data) a little stronger so the grid still reads. */
-export const loadOpacity: ExpressionSpecification = ['case', ['<', U, 0], 0.75, mix(0.55, 1)];
+/** Opacity: 0.75 when light, 1 when loaded; neutral (no step data) a little stronger so the grid still reads. */
+export const loadOpacity: ExpressionSpecification = ['case', ['<', U, 0], 0.85, mix(0.75, 1)];
 
 /**
  * 'state' follows feature-state u. 'hi' is the loaded size, for layers that only show loaded elements: a
@@ -164,7 +164,7 @@ export const loadOpacity: ExpressionSpecification = ['case', ['<', U, 0], 0.75, 
 type Load = 'state' | 'hi';
 
 /**
- * Line width by voltage and load. Light: 400kV 1.5px, 132kV 0.8px. Loaded (u >= 0.8): 3px and 2px.
+ * Line width by voltage and load. Light: 400kV 2.2px, 132kV 1.3px. Loaded (u >= 0.8): 3.2px and 2.2px.
  * A little wider in the district view. Zoom must be the outer interpolation (MapLibre rule).
  */
 function lineWidth(add = 0, factor = 1, load: Load = 'state'): ExpressionSpecification {
@@ -174,12 +174,12 @@ function lineWidth(add = 0, factor = 1, load: Load = 'state'): ExpressionSpecifi
     ['*', ['match', ['get', 'kv'], 400, pick(l400, h400), pick(l132, h132)], factor],
     add,
   ];
-  return ['interpolate', ['linear'], ['zoom'], 9, w(1.2, 0.6, 2.5, 1.6), 11, w(1.5, 0.8, 3, 2), 13, w(1.5, 0.8, 3, 2), 16, w(2.2, 1.2, 4, 2.8)];
+  return ['interpolate', ['linear'], ['zoom'], 9, w(1.7, 1, 2.8, 1.8), 11, w(2.2, 1.3, 3.2, 2.2), 13, w(2.2, 1.3, 3.2, 2.2), 16, w(3, 1.8, 4.2, 3)];
 }
 
-/** Node radius by zoom, 15% smaller when light and 15% larger when loaded. */
+/** Node radius by zoom, 5% smaller when light and 15% larger when loaded. */
 function nodeRadiusExpr(add = 0, factor = 1, load: Load = 'state'): ExpressionSpecification {
-  const scale = load === 'state' ? mix(0.85, 1.15) : load === 'hi' ? 1.15 : 0.85;
+  const scale = load === 'state' ? mix(0.95, 1.15) : load === 'hi' ? 1.15 : 0.95;
   const r = (k: number): ExpressionSpecification => ['+', ['*', ['get', 'r'], k * factor, scale], add];
   return ['interpolate', ['linear'], ['zoom'], 9, r(0.8), 11, r(1), 14, r(1.5), 16, r(1.9)];
 }
