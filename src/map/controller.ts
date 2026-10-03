@@ -44,6 +44,7 @@ import {
   styleGridForBasemap,
   type GridGeometry,
 } from './layers';
+import { addContextLayers } from './context';
 import { buildDcLinks, previewConnection, type LinkOverride } from './links';
 import { lineTooltip, nodeTooltip } from './tooltip';
 
@@ -388,6 +389,8 @@ export class GridMapController {
     });
     addDistricts(map);
     styleDistricts(map, 'fallback', 'fb-sea');
+    // Neighbouring grids (Shenzhen, HK Electric) in grey under the CLP grid; loads after first paint.
+    void addContextLayers(map, LAYER.lineHalo, true);
     this.styleReady = true;
     this.resetStateCaches();
     this.applyAll(true);

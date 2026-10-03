@@ -50,6 +50,13 @@ export function Legend({ className }: LegendProps) {
           </svg>
           Planned
         </span>
+        <span className="gr-legend__item" title="Shenzhen (China Southern Grid) and HK Electric. Shown for context, not simulated.">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M1 9h16" stroke="#59606a" strokeWidth="2" />
+            <circle cx="9" cy="9" r="2.5" fill="#59606a" />
+          </svg>
+          Other grids (context)
+        </span>
       </div>
     </div>
   );

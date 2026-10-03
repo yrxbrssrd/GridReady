@@ -63,3 +63,12 @@ out geom;
   - every rating
   - demand: 7,477 MW allocated by 2021 census population × an intensity weight
 - **Baseline at peak:** a few 132kV elements at 80 to 85%, none above 100%. A large data centre in the Northern Metropolis overloads `sandy_ridge` / `san_tin`, which is the demo story.
+
+## Context grids (not simulated)
+
+- `src/map/context.json`, built by `scripts/build-context.mjs` from OSM:
+  - Shenzhen (China Southern Grid) 110 to 500kV: 1,495 line segments and 252 substations.
+  - HK Electric: Hong Kong Island and Lamma substations (89) and a few mapped lines. The island network is mostly underground and isn't public.
+  - The 400kV ties from CLP into Shenzhen.
+- Drawn in grey under the CLP grid, and loaded after first paint.
+- Never part of the simulation. HK Island is HK Electric's area, not CLP's.
