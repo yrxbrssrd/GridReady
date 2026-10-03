@@ -4,4 +4,8 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Lock the idea: grid feasibility map for the Urbanization (CLP) track. Add `docs/PLAN.md`.
+- Scaffold Vite + React + TypeScript + MapLibre app, zero-dependency production server, vitest.
+- Add the engine contract (`src/types/grid.ts`), contract test, stub engine and placeholder HK grid.
+- Assign T-01 (GPT, engine, brief in `docs/briefs/`) and T-02 to T-04 (Claude).
 - Set up multi-agent workflow (`INSTRUCTIONS.md`, `.gitignore`, `docs/`).

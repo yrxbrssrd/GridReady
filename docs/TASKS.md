@@ -1,23 +1,50 @@
 # Task board
 
-Orchestrator only. See [INSTRUCTIONS.md](../INSTRUCTIONS.md).
+Orchestrator only. See [INSTRUCTIONS.md](../INSTRUCTIONS.md) for the workflow and [PLAN.md](PLAN.md) for the product and ownership map.
 
 Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 
 ## Interfaces
 
-_Agreed contracts between features (signatures, file formats, ports, env vars). Defined before tasks start._
+- **Engine API and all data types:** [`src/types/grid.ts`](../src/types/grid.ts) (`GridEngine`). The contract. Only the orchestrator changes it.
+- **Engine entry point:** `src/engine/index.ts` exports `simulateDay`, `assessDataCenter`, `hostingCapacity`, `applyRecommendations`.
+- **Grid dataset:** `src/data/grid.ts` exports `hkGrid: GridModel`. Ids are unique across nodes and lines.
+- **Contract test:** `src/contract.test.ts`. Every branch keeps it green.
+- **Production server:** `npm run build && npm start` serves `dist/` on `PORT` (default 8080). `/api/*` is reserved for a future backend.
 
 ## Tasks
 
 | ID | Title | Owner | Branch | Status |
 |---|---|---|---|---|
+| T-01 | Grid simulation and feasibility engine | gpt | `gpt/grid-engine` | todo |
+| T-02 | Interactive map, data-centre placement, day timeline | claude | `claude/map-ui` | todo |
+| T-03 | Real grid dataset (OSM 400kV + synthetic 132kV) | claude | `claude/grid-data` | todo |
+| T-04 | Feasibility panel, recommendations, before/after chart | claude | `claude/feasibility-ui` | todo (after T-01, T-02) |
 
-<!--
-### T-01 <title>
-- Owner: <agent>
-- Branch: <agent>/<feature>
-- Scope: what to build
-- Files allowed: paths
-- Done when: concrete, checkable criteria
--->
+### T-01 Grid simulation and feasibility engine
+- Owner: gpt
+- Branch: `gpt/grid-engine`
+- Scope: everything in **[docs/briefs/T-01-grid-engine.md](briefs/T-01-grid-engine.md)**.
+- Files allowed: `src/engine/**`, `docs/handoff/gpt-T-01.md`.
+- Done when: the brief's checklist is met, `npm test` and `npm run typecheck` pass, and the handoff note is pushed.
+
+### T-02 Interactive map, data-centre placement, day timeline
+- Owner: claude
+- Branch: `claude/map-ui`
+- Scope: MapLibre map of HK with nodes and lines styled by kind, voltage and utilization. Click to place a data centre (snaps to the nearest substation), MW slider and profile picker, play or scrub through 48 steps, hover details. Calls the engine only through `src/engine/index.ts`.
+- Files allowed: `src/app/**`, `src/map/**`, `src/ui/**`, `src/main.tsx`.
+- Done when: it works against the stub engine and placeholder grid, and typecheck passes.
+
+### T-03 Real grid dataset
+- Owner: claude
+- Branch: `claude/grid-data`
+- Scope: 400kV substations, lines and plants from OSM (Overpass); synthetic 132kV layer; estimated ratings labelled as estimates; ~7.5 GW peak allocated by district; Northern Metropolis nodes.
+- Files allowed: `src/data/**`, `scripts/**`.
+- Done when: `hkGrid` keeps the same shape, the contract test passes, and the map renders it.
+
+### T-04 Feasibility panel and recommendations
+- Owner: claude
+- Branch: `claude/feasibility-ui`
+- Scope: verdict, hosting capacity, violation list, recommendation cards, "apply fixes" via `applyRecommendations`, and a large before/after utilization chart across the day.
+- Files allowed: `src/app/**`, `src/ui/**`.
+- Done when: the demo script in PLAN.md runs end to end on `dev`.
