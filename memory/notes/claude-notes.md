@@ -19,3 +19,11 @@ Append-only. Only claude writes this file. Newest last. Date each entry.
 - The browser preview pane is shared between parallel agents (another agent navigated my tab). For screenshots, drive a separate headless Chrome over CDP instead.
 - HK district boundaries (official, WGS84 GeoJSON): https://www.had.gov.hk/psi/hong-kong-administrative-boundaries/hksar_18_district_boundary.json (via data.gov.hk CKAN `hk-had-json1-hong-kong-administrative-boundaries`). Boundaries include sea areas.
 - HK coastline: Overpass `way["natural"="coastline"](22.13,113.80,22.58,114.45)` returns 1730 ways that merge into 980 closed islands plus 1 open mainland chain. overpass-api.de returned 406 to curl; overpass.kumi.systems worked.
+
+## 2026-10-03 (T-13 map polish)
+- Never set `position` on a MapLibre marker element's own class. `.maplibregl-marker` relies on `position: absolute; top: 0; left: 0`; a later rule with `position: relative` puts markers in normal flow and offsets marker N by the heights of markers 0..N-1 (looked like connector "drift").
+- Fast first paint pattern: create the map with a bundled offline style containing empty anchor layers, add the app's layers once, then add remote basemap sources/layers *under* them with prefixed ids and fade the old basemap out (`*-opacity-transition` + opacity 0, then remove). No `setStyle` after start, so feature-state survives basemap switches.
+- MapLibre feature-state cost is in `updatePaintArrays`: every paint property that reads `feature-state` is re-evaluated per feature per tile on each change. Keep sizes of overlay layers (halo, select, blink) independent of feature-state, push only changed values, and snap instead of tweening while the timeline plays.
+- Headless perf: SwiftShader frame times are meaningless (8 fps idle). Use `--use-angle=metal --enable-gpu --ignore-gpu-blocklist` with headless Chrome on the Mac (real Apple GPU) plus `Emulation.setCPUThrottlingRate` 4 to get discriminating numbers.
+- CARTO glyph server has no IBM Plex; Open Sans Semibold / Noto Sans Regular are served and work as a comma stack.
+- `heatmap` layers can't use feature-state, so heat weights live in GeoJSON properties; rebuild that geometry only when capacity inputs change, not per step.
