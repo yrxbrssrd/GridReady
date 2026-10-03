@@ -1,0 +1,1235 @@
+{
+  "version": 1,
+  "compiledAt": "2026-10-03",
+  "research": "memory/research/grid-coverage.md",
+  "notes": [
+    "Confidence covers research uncertainty; snapping a named OSM location does not verify a voltage, rating or route.",
+    "All line ratings/reactances and demand allocations are estimates unless a specific capacitySource is supplied.",
+    "The boundary proxy and 132 kV primary roles with voltageNote are model equivalents, not surveyed assets."
+  ],
+  "nodes": [
+    {
+      "id": "lai_chi_kok_400",
+      "name": "Lai Chi Kok 400kV",
+      "kind": "substation",
+      "voltageKv": 400,
+      "district": "Backbone",
+      "lngLat": [
+        114.14252,
+        22.34135
+      ],
+      "source": "https://es.hkfsd.gov.hk/dg/upload/page/23/self/6540742e5509b.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "retainExisting": true
+    },
+    {
+      "id": "tseung_kwan_o_400",
+      "name": "Tseung Kwan O 400kV",
+      "kind": "substation",
+      "voltageKv": 400,
+      "district": "Backbone",
+      "lngLat": [
+        114.25158,
+        22.32873
+      ],
+      "source": "https://es.hkfsd.gov.hk/dg/upload/page/23/self/6540742e5509b.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "retainExisting": true
+    },
+    {
+      "id": "yau_ma_tei_400",
+      "name": "Yau Ma Tei 400kV",
+      "kind": "substation",
+      "voltageKv": 400,
+      "district": "Backbone",
+      "lngLat": [
+        114.16823,
+        22.30867
+      ],
+      "source": "https://es.hkfsd.gov.hk/dg/upload/page/23/self/6540742e5509b.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "retainExisting": true
+    },
+    {
+      "id": "tsz_wan_shan_400",
+      "name": "Tsz Wan Shan 400kV",
+      "kind": "substation",
+      "voltageKv": 400,
+      "district": "Backbone",
+      "lngLat": [
+        114.19427,
+        22.34863
+      ],
+      "source": "https://es.hkfsd.gov.hk/dg/upload/page/23/self/6540742e5509b.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "retainExisting": true
+    },
+    {
+      "id": "yuen_long_400",
+      "name": "Yuen Long 400kV",
+      "kind": "substation",
+      "voltageKv": 400,
+      "district": "Backbone",
+      "lngLat": [
+        114.05083,
+        22.44157
+      ],
+      "source": "https://oelawhk.lib.hku.hk/items/show/3318",
+      "confidence": "approx",
+      "status": "existing",
+      "retainExisting": true
+    },
+    {
+      "id": "shatin_400",
+      "name": "Sha Tin 400kV",
+      "kind": "substation",
+      "voltageKv": 400,
+      "district": "Backbone",
+      "lngLat": [
+        114.16718,
+        22.37845
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2020/20200401_en.pdf.coredownload.pdf",
+      "confidence": "inferred",
+      "status": "existing",
+      "retainExisting": true
+    },
+    {
+      "id": "tai_po_400",
+      "name": "Tai Po 400kV",
+      "kind": "substation",
+      "voltageKv": 400,
+      "district": "Backbone",
+      "lngLat": [
+        114.15046,
+        22.46404
+      ],
+      "source": "https://oelawhk.lib.hku.hk/items/show/3318",
+      "confidence": "inferred",
+      "status": "existing",
+      "retainExisting": true
+    },
+    {
+      "id": "castle_peak",
+      "name": "Castle Peak Power Station",
+      "kind": "plant",
+      "voltageKv": 400,
+      "district": "Tuen Mun",
+      "lngLat": [
+        113.91973,
+        22.37515
+      ],
+      "source": "https://www.clp.com.hk/en/about-clp/power-generation/castle-peak-power-station",
+      "confidence": "approx",
+      "status": "existing",
+      "retainExisting": true
+    },
+    {
+      "id": "black_point",
+      "name": "Black Point Power Station",
+      "kind": "plant",
+      "voltageKv": 400,
+      "district": "Tuen Mun",
+      "lngLat": [
+        113.9094,
+        22.41366
+      ],
+      "source": "https://www.clp.com.hk/en/about-clp/power-generation/black-point-power-station",
+      "confidence": "approx",
+      "status": "existing",
+      "retainExisting": true
+    },
+    {
+      "id": "lok_ma_chau_loop",
+      "name": "Ho To West (Lok Ma Chau Loop)",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "North",
+      "lngLat": [
+        114.083,
+        22.513
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2026/20260226_en_b.pdf.coredownload.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "capacityMva": 100,
+      "capacitySource": "https://www.epd.gov.hk/eia/register/english/permit/ep5942021/documents/emar202208/pdf/emar202208.pdf",
+      "capacityNote": "Two 132/11 kV 50 MVA transformers in the project profile; total nameplate used at power factor one, not an N-1 firm rating.",
+      "baselinePeakMw": 30
+    },
+    {
+      "id": "kwu_tung_north",
+      "name": "Kwu Tung North",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "North",
+      "lngLat": [
+        114.09674,
+        22.50429
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2026/20260226_en_b.pdf.coredownload.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.105,
+        22.497
+      ],
+      "osmId": 1052389917,
+      "locationSource": "https://www.openstreetmap.org/way/1052389917",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "voltageNote": "Primary voltage inferred from the research; OSM does not tag it."
+    },
+    {
+      "id": "ma_sik_road",
+      "name": "Ma Sik Road",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "North",
+      "lngLat": [
+        114.14654,
+        22.50233
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2026/20260226_en_b.pdf.coredownload.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.135,
+        22.505
+      ],
+      "osmId": 1203964032,
+      "locationSource": "https://www.openstreetmap.org/way/1203964032",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "voltageNote": "Primary voltage inferred from the research; OSM does not tag it."
+    },
+    {
+      "id": "queens_hill",
+      "name": "Queen's Hill",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "North",
+      "lngLat": [
+        114.15464,
+        22.506
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2019/20190917_en.pdf.coredownload.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.12,
+        22.488
+      ],
+      "osmId": 778898396,
+      "locationSource": "https://www.openstreetmap.org/way/778898396",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "fanling",
+      "name": "Fanling",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "North",
+      "lngLat": [
+        114.14032,
+        22.4909
+      ],
+      "source": "https://www.epd.gov.hk/eia/files/applications/en/pp_644/vep_4582/progress/action_160751/emar202407.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.14,
+        22.49
+      ],
+      "osmId": 540174149,
+      "locationSource": "https://www.openstreetmap.org/way/540174149",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "mai_po",
+      "name": "Mai Po",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Yuen Long",
+      "lngLat": [
+        114.06129,
+        22.49027
+      ],
+      "source": "https://www.epd.gov.hk/eia/files/applications/en/pp_644/vep_4582/progress/action_160751/emar202407.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.04,
+        22.48
+      ],
+      "osmId": 1320044524,
+      "locationSource": "https://www.openstreetmap.org/way/1320044524",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "shing_kai_road",
+      "name": "Shing Kai Road",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Kowloon City",
+      "lngLat": [
+        114.20079,
+        22.32573
+      ],
+      "source": "https://greenbuilding.hkgbc.org.hk/projects/view/337",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.2,
+        22.329
+      ],
+      "osmId": 1052182853,
+      "locationSource": "https://www.openstreetmap.org/way/1052182853",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "kai_tak_cruise_terminal",
+      "name": "Kai Tak Cruise Terminal",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Kowloon City",
+      "lngLat": [
+        114.21452,
+        22.30723
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2011/20111130_Eng.pdf.coredownload.pdf",
+      "confidence": "inferred",
+      "status": "existing",
+      "researchLngLat": [
+        114.214,
+        22.306
+      ],
+      "osmId": 395104359,
+      "locationSource": "https://www.openstreetmap.org/way/395104359",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "voltageNote": "Existence/location mapped; 132 kV role remains an aggregate modelling assumption."
+    },
+    {
+      "id": "eastern_road",
+      "name": "Eastern Road",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Kwun Tong",
+      "lngLat": [
+        114.20392,
+        22.33425
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2011/20111130_Eng.pdf.coredownload.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.2039,
+        22.3343
+      ],
+      "osmId": 182180804,
+      "locationSource": "https://www.openstreetmap.org/way/182180804",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "fu_on_street",
+      "name": "Fu On Street",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Kowloon City",
+      "lngLat": [
+        114.18477,
+        22.3375
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2011/20111130_Eng.pdf.coredownload.pdf",
+      "confidence": "inferred",
+      "status": "existing",
+      "researchLngLat": [
+        114.2,
+        22.329
+      ],
+      "osmId": 444230096,
+      "locationSource": "https://www.openstreetmap.org/way/444230096",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "voltageNote": "Voltage absent from the release; retained as an explicitly inferred primary role."
+    },
+    {
+      "id": "chun_yat_street",
+      "name": "Chun Yat Street",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Sai Kung",
+      "lngLat": [
+        114.27016,
+        22.28491
+      ],
+      "source": "https://www.neccontract.com/projects/chun-yat-street-132-kv-substation-hong-kong",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.272,
+        22.287
+      ],
+      "osmId": 312155612,
+      "locationSource": "https://www.openstreetmap.org/way/312155612",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "tko_137_bulk",
+      "name": "TKO 137 Bulk",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Sai Kung",
+      "lngLat": [
+        114.275,
+        22.283
+      ],
+      "source": "https://www.epd.gov.hk/eia/files/applications/en/pp_360/eia_5866/progress/action_171829/eia_3092024/HTML/EIA/CE40_EIA_S2.htm",
+      "confidence": "approx",
+      "status": "planned",
+      "baselinePeakMw": 0,
+      "notes": "Bulk and primary facilities have a shared approximate area centroid, not a surveyed footprint."
+    },
+    {
+      "id": "tko_137_primary",
+      "name": "TKO 137 Primary",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Sai Kung",
+      "lngLat": [
+        114.275,
+        22.283
+      ],
+      "source": "https://www.epd.gov.hk/eia/files/applications/en/pp_360/eia_5866/progress/action_171829/eia_3092024/HTML/EIA/CE40_EIA_S2.htm",
+      "confidence": "approx",
+      "status": "planned",
+      "baselinePeakMw": 0,
+      "notes": "Bulk and primary facilities have a shared approximate area centroid, not a surveyed footprint."
+    },
+    {
+      "id": "nga_ying_chau_street",
+      "name": "Nga Ying Chau Street",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Kwai Tsing",
+      "lngLat": [
+        114.10511,
+        22.36164
+      ],
+      "source": "https://www.legco.gov.hk/yr2024/english/panels/ea/papers/ea20240527cb1-607-2-e.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.103,
+        22.358
+      ],
+      "osmId": 205993957,
+      "locationSource": "https://www.openstreetmap.org/way/205993957",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "hzmb",
+      "name": "HZMB",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Islands",
+      "lngLat": [
+        113.94844,
+        22.31567
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2019/20190917_en.pdf.coredownload.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        113.94,
+        22.316
+      ],
+      "osmId": 555109963,
+      "locationSource": "https://www.openstreetmap.org/way/555109963",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "west_kowloon_cultural_district",
+      "name": "West Kowloon Cultural District",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Yau Tsim Mong",
+      "lngLat": [
+        114.15942,
+        22.30234
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2023/20230209_en.pdf.coredownload.pdf",
+      "confidence": "inferred",
+      "status": "existing",
+      "researchLngLat": [
+        114.158,
+        22.302
+      ],
+      "osmId": 549702813,
+      "locationSource": "https://www.openstreetmap.org/way/549702813",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "voltageNote": "Existing model role retained; the release does not establish the voltage."
+    },
+    {
+      "id": "tung_chung_town",
+      "name": "Tung Chung Town",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Islands",
+      "lngLat": [
+        113.93681,
+        22.28938
+      ],
+      "source": "https://www.epd.gov.hk/epd/english/news_events/press/press_010420b.html",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        113.943,
+        22.289
+      ],
+      "osmId": 102411632,
+      "locationSource": "https://www.openstreetmap.org/way/102411632",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "cheung_sha",
+      "name": "Cheung Sha",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Islands",
+      "lngLat": [
+        113.94869,
+        22.23568
+      ],
+      "source": "https://www.epd.gov.hk/epd/english/news_events/press/press_010420b.html",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        113.955,
+        22.233
+      ],
+      "osmId": 448892362,
+      "locationSource": "https://www.openstreetmap.org/way/448892362",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "pui_o",
+      "name": "Pui O",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Islands",
+      "lngLat": [
+        113.98093,
+        22.24814
+      ],
+      "source": "https://www.epd.gov.hk/eia/register/report/eiareport/eia_0652001/index.htm",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        113.978,
+        22.241
+      ],
+      "osmId": 1422842613,
+      "locationSource": "https://www.openstreetmap.org/way/1422842613",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "notes": "Project identifier EIA-065/2001 in research; legacy URL may be unavailable."
+    },
+    {
+      "id": "sham_shui_kok",
+      "name": "Sham Shui Kok",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Islands",
+      "lngLat": [
+        114.00341,
+        22.31987
+      ],
+      "source": "https://www.tpb.gov.hk/uploads/page/meetings/20251219/A_I-DB_11_MainPaper.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.035,
+        22.33
+      ],
+      "osmId": 232502519,
+      "locationSource": "https://www.openstreetmap.org/way/232502519",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "discovery_bay_north",
+      "name": "Discovery Bay North",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Islands",
+      "lngLat": [
+        114.00989,
+        22.30812
+      ],
+      "source": "https://www.tpb.gov.hk/uploads/page/meetings/20251219/A_I-DB_11_MainPaper.pdf",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.02,
+        22.303
+      ],
+      "osmId": 715064977,
+      "locationSource": "https://www.openstreetmap.org/way/715064977",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "ma_on_shan_a",
+      "name": "Ma On Shan 'A'",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Sha Tin",
+      "lngLat": [
+        114.22694,
+        22.41463
+      ],
+      "source": "https://www.info.gov.hk/gia/general/200705/25/P200705250137.htm",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.23,
+        22.42
+      ],
+      "osmId": 258074785,
+      "locationSource": "https://www.openstreetmap.org/way/258074785",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "pak_shek_kok",
+      "name": "Pak Shek Kok",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Tai Po",
+      "lngLat": [
+        114.20087,
+        22.43453
+      ],
+      "source": "https://www.info.gov.hk/gia/general/200705/25/P200705250137.htm",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        114.21,
+        22.43
+      ],
+      "osmId": 268312537,
+      "locationSource": "https://www.openstreetmap.org/way/268312537",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted."
+    },
+    {
+      "id": "ting_lai_road",
+      "name": "Ting Lai Road",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Tai Po",
+      "lngLat": [
+        114.17,
+        22.452
+      ],
+      "source": "https://www.epd.gov.hk/eia/register/permit/latest/ep3982010.htm",
+      "confidence": "approx",
+      "status": "existing",
+      "notes": "Approximate research location; project PP-417/2010 / EP-398/2010, legacy URL may be unavailable."
+    },
+    {
+      "id": "sham_tseng",
+      "name": "Sham Tseng",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Tsuen Wan",
+      "lngLat": [
+        114.0645,
+        22.36495
+      ],
+      "source": "https://www.epd.gov.hk/eia/register/study/latest/esb-002.htm",
+      "confidence": "inferred",
+      "status": "existing",
+      "researchLngLat": [
+        114.06,
+        22.368
+      ],
+      "osmId": 300687193,
+      "locationSource": "https://www.openstreetmap.org/way/300687193",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "notes": "An existing named OSM site resolves the research uncertainty about construction; voltage/topology remain inferred."
+    },
+    {
+      "id": "sandy_ridge",
+      "name": "Sandy Ridge Data Park",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "North",
+      "lngLat": [
+        114.13,
+        22.53
+      ],
+      "source": "https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2026/20260410_en.pdf.coredownload.pdf",
+      "confidence": "approx",
+      "status": "planned",
+      "baselinePeakMw": 10,
+      "notes": "Retains the demo aggregate, not two separately surveyed substations."
+    },
+    {
+      "id": "san_tin",
+      "name": "San Tin Technopole",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "North",
+      "lngLat": [
+        114.07,
+        22.5
+      ],
+      "source": "https://www.legco.gov.hk/yr2023/english/panels/ea/papers/ea20231128cb1-1046-4-e.pdf",
+      "confidence": "approx",
+      "status": "planned",
+      "baselinePeakMw": 15,
+      "notes": "Stable demo aggregate; proposed San Tin A listed in CLP development plan, location approximate."
+    },
+    {
+      "id": "kwai_chung_a",
+      "name": "Kwai Chung A",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Kwai Tsing",
+      "lngLat": [
+        114.13193,
+        22.36965
+      ],
+      "source": "https://www.openstreetmap.org/way/746388524",
+      "confidence": "inferred",
+      "status": "existing",
+      "researchLngLat": [
+        114.13,
+        22.36
+      ],
+      "osmId": 746388524,
+      "locationSource": "https://www.openstreetmap.org/way/746388524",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "voltageNote": "Source verifies a mapped station only; existing assumed 132 kV role retained."
+    },
+    {
+      "id": "tai_po_road",
+      "name": "Tai Po Road",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Sham Shui Po",
+      "lngLat": [
+        114.16724,
+        22.32833
+      ],
+      "source": "https://www.openstreetmap.org/way/1174487668",
+      "confidence": "inferred",
+      "status": "existing",
+      "researchLngLat": [
+        114.16,
+        22.335
+      ],
+      "osmId": 1174487668,
+      "locationSource": "https://www.openstreetmap.org/way/1174487668",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "voltageNote": "Voltage unknown in the research; inferred aggregate primary role, not a verified rating."
+    },
+    {
+      "id": "airport_a",
+      "name": "Airport 'A'",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Islands",
+      "lngLat": [
+        113.94095,
+        22.31371
+      ],
+      "source": "https://www.info.gov.hk/gia/general/200704/20/P200704200128.htm",
+      "confidence": "approx",
+      "status": "existing",
+      "researchLngLat": [
+        113.9409,
+        22.3137
+      ],
+      "osmId": 280188838,
+      "locationSource": "https://www.openstreetmap.org/way/280188838",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "replaces": [
+        "chek_lap_kok_airport"
+      ],
+      "demandWeight": 2,
+      "notes": "Replaces the generic airport centroid with the actual Airport A footprint; airport demand is also shared with Airport B."
+    },
+    {
+      "id": "airport_b",
+      "name": "Airport 'B'",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Islands",
+      "lngLat": [
+        113.92309,
+        22.29432
+      ],
+      "source": "https://www.openstreetmap.org/way/280213833",
+      "confidence": "inferred",
+      "status": "existing",
+      "researchLngLat": [
+        113.9231,
+        22.2943
+      ],
+      "osmId": 280213833,
+      "locationSource": "https://www.openstreetmap.org/way/280213833",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "voltageNote": "Mapped location; primary voltage follows the research and remains inferred."
+    },
+    {
+      "id": "tong_fuk_switching",
+      "name": "Tong Fuk Switching",
+      "kind": "substation",
+      "voltageKv": 132,
+      "district": "Islands",
+      "lngLat": [
+        113.93127,
+        22.22749
+      ],
+      "source": "https://www.openstreetmap.org/way/779910651",
+      "confidence": "inferred",
+      "status": "existing",
+      "researchLngLat": [
+        113.9313,
+        22.2275
+      ],
+      "osmId": 779910651,
+      "locationSource": "https://www.openstreetmap.org/way/779910651",
+      "locationNote": "Named OSM feature takes precedence over the research centroid; confidence is not promoted.",
+      "voltageNote": "Mapped switching site; 132 kV role inferred from the research."
+    },
+    {
+      "id": "shenzhen_tie",
+      "name": "Shenzhen tie (boundary proxy)",
+      "kind": "import",
+      "voltageKv": 400,
+      "district": "Yuen Long",
+      "lngLat": [
+        114.14642,
+        22.54879
+      ],
+      "source": "https://www.openstreetmap.org/way/107441915",
+      "confidence": "inferred",
+      "status": "existing",
+      "borderWayId": 107441915,
+      "capacityMw": 300,
+      "importMw": 300,
+      "notes": "Boundary equivalent, not a surveyed station; 300 MW capacity and dispatch are conservative modelling estimates, not a published CLP contract."
+    },
+    {
+      "id": "daya_bay",
+      "name": "Daya Bay nuclear link",
+      "kind": "import",
+      "voltageKv": 400,
+      "district": "North",
+      "lngLat": [
+        114.21005,
+        22.55579
+      ],
+      "source": "https://www.openstreetmap.org/way/189060310",
+      "confidence": "inferred",
+      "status": "existing",
+      "retainExisting": true,
+      "notes": "Stable boundary import equivalent; its location is recomputed from the HK leg of the mapped route, not the mainland plant."
+    }
+  ],
+  "links": [
+    {
+      "id": "lei_muk_shue_yuen_long",
+      "fromId": "lei_muk_shue_400",
+      "toId": "yuen_long_400",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/159829436",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829436
+      ],
+      "notes": "Mapped way ends outside the station footprint; terminal join is inferred. OSM currently tags two circuits, unlike the research table."
+    },
+    {
+      "id": "yuen_long_shenzhen",
+      "fromId": "yuen_long_400",
+      "toId": "shenzhen_tie",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/107441915",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        107441915
+      ],
+      "clipToArea": true,
+      "capacityMw": 300
+    },
+    {
+      "id": "daya_bay_tai_po",
+      "fromId": "tai_po_400",
+      "toId": "daya_bay",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/189060310",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        189060310
+      ],
+      "clipToArea": true,
+      "capacityMw": 2000,
+      "notes": "Geometry is mapped at 500 kV in OSM; preserve the agreed 400 kV model equivalent and stop at the HK boundary, not the nuclear plant."
+    },
+    {
+      "id": "lei_muk_shue_shatin_132",
+      "fromId": "lei_muk_shue_400",
+      "toId": "shatin_400",
+      "voltageKv": 132,
+      "source": "https://www.openstreetmap.org/way/159829434",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829434
+      ],
+      "notes": "Mapped sections joined with inferred gaps and terminal connections; reactance and thermal rating remain estimates."
+    },
+    {
+      "id": "lei_muk_shue_tsz_wan_shan_132",
+      "fromId": "lei_muk_shue_400",
+      "toId": "tsz_wan_shan_400",
+      "voltageKv": 132,
+      "source": "https://www.openstreetmap.org/way/159829444",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829444
+      ],
+      "notes": "Mapped sections joined with inferred gaps and terminal connections; reactance and thermal rating remain estimates."
+    },
+    {
+      "id": "tsz_wan_shan_tko_132",
+      "fromId": "tsz_wan_shan_400",
+      "toId": "tseung_kwan_o_400",
+      "voltageKv": 132,
+      "source": "https://www.openstreetmap.org/way/188837278",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        188837278,
+        190728390,
+        188837279
+      ],
+      "notes": "Mapped sections joined with inferred gaps and terminal connections; reactance and thermal rating remain estimates."
+    },
+    {
+      "id": "castle_peak_tsuen_wan_132",
+      "fromId": "castle_peak",
+      "toId": "lei_muk_shue_400",
+      "voltageKv": 132,
+      "source": "https://www.openstreetmap.org/way/1244847241",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        1244847241,
+        161086736
+      ],
+      "notes": "Mapped sections joined with inferred gaps and terminal connections; reactance and thermal rating remain estimates."
+    },
+    {
+      "id": "castle_peak_airport_a",
+      "fromId": "castle_peak",
+      "toId": "airport_a",
+      "voltageKv": 132,
+      "source": "https://www.info.gov.hk/gia/general/200704/20/P200704200128.htm",
+      "confidence": "approx",
+      "status": "existing",
+      "publishedSectionKm": 6.2,
+      "notes": "Published submarine section length excludes terminal land connections; full model length uses terminal distance."
+    },
+    {
+      "id": "ma_on_shan_pak_shek_kok",
+      "fromId": "ma_on_shan_a",
+      "toId": "pak_shek_kok",
+      "voltageKv": 132,
+      "source": "https://www.info.gov.hk/gia/general/200705/25/P200705250137.htm",
+      "confidence": "approx",
+      "status": "existing",
+      "publishedSectionKm": 1.3,
+      "notes": "Published marine section is not the full terminal-to-terminal cable length."
+    },
+    {
+      "id": "fanling_mai_po",
+      "fromId": "fanling",
+      "toId": "mai_po",
+      "voltageKv": 132,
+      "source": "https://www.epd.gov.hk/eia/files/applications/en/pp_644/vep_4582/progress/action_160751/emar202407.pdf",
+      "confidence": "approx",
+      "status": "existing"
+    },
+    {
+      "id": "ho_to_west_fanling",
+      "fromId": "lok_ma_chau_loop",
+      "toId": "fanling",
+      "voltageKv": 132,
+      "source": "https://www.epd.gov.hk/eia/files/applications/en/pp_644/vep_4582/progress/action_160751/emar202407.pdf",
+      "confidence": "approx",
+      "status": "existing"
+    },
+    {
+      "id": "ho_to_west_mai_po",
+      "fromId": "lok_ma_chau_loop",
+      "toId": "mai_po",
+      "voltageKv": 132,
+      "source": "https://www.epd.gov.hk/eia/files/applications/en/pp_644/vep_4582/progress/action_160751/emar202407.pdf",
+      "confidence": "approx",
+      "status": "existing"
+    },
+    {
+      "id": "pui_o_cheung_chau",
+      "fromId": "pui_o",
+      "toId": "cheung_chau_north",
+      "voltageKv": 132,
+      "source": "https://www.epd.gov.hk/eia/register/report/eiareport/eia_0652001/index.htm",
+      "confidence": "approx",
+      "status": "existing"
+    },
+    {
+      "id": "cheung_sha_tung_chung",
+      "fromId": "cheung_sha",
+      "toId": "tung_chung_town",
+      "voltageKv": 132,
+      "source": "https://www.epd.gov.hk/epd/english/news_events/press/press_010420b.html",
+      "confidence": "approx",
+      "status": "existing"
+    },
+    {
+      "id": "sham_shui_kok_discovery_bay",
+      "fromId": "sham_shui_kok",
+      "toId": "discovery_bay_north",
+      "voltageKv": 132,
+      "source": "https://www.tpb.gov.hk/uploads/page/meetings/20251219/A_I-DB_11_MainPaper.pdf",
+      "confidence": "approx",
+      "status": "existing"
+    },
+    {
+      "id": "discovery_bay_new_circuit",
+      "fromId": "sham_shui_kok",
+      "toId": "discovery_bay_north",
+      "voltageKv": 132,
+      "source": "https://www.tpb.gov.hk/uploads/page/meetings/20251219/A_I-DB_11_MainPaper.pdf",
+      "confidence": "approx",
+      "status": "under_construction",
+      "parallel": true,
+      "notes": "Planned micro-tunnel circuit; source targets early 2026 to March 2027, actual progress not confirmed."
+    },
+    {
+      "id": "sham_tseng_tsuen_wan",
+      "fromId": "sham_tseng",
+      "toId": "new_hoi_shing_road",
+      "voltageKv": 132,
+      "source": "https://www.epd.gov.hk/eia/register/study/latest/esb-002.htm",
+      "confidence": "inferred",
+      "status": "existing",
+      "notes": "Tsuen Wan source is named in the research; exact sending station is inferred."
+    },
+    {
+      "id": "kowloon_lck_ymt",
+      "fromId": "lai_chi_kok_400",
+      "toId": "yau_ma_tei_400",
+      "voltageKv": 400,
+      "source": "https://www.sec.gov/Archives/edgar/data/1016049/000114554903000757/u98552e20vf.htm",
+      "confidence": "inferred",
+      "status": "existing",
+      "capacityMw": 2000,
+      "notes": "Kowloon cable circuits are documented, but individual pairings and routes are inferred."
+    },
+    {
+      "id": "kowloon_ymt_tai_wan",
+      "fromId": "yau_ma_tei_400",
+      "toId": "tai_wan_400",
+      "voltageKv": 400,
+      "source": "https://www.sec.gov/Archives/edgar/data/1016049/000114554903000757/u98552e20vf.htm",
+      "confidence": "inferred",
+      "status": "existing",
+      "capacityMw": 2000,
+      "notes": "Kowloon cable circuits are documented, but individual pairings and routes are inferred."
+    },
+    {
+      "id": "kowloon_tai_wan_tws",
+      "fromId": "tai_wan_400",
+      "toId": "tsz_wan_shan_400",
+      "voltageKv": 400,
+      "source": "https://www.sec.gov/Archives/edgar/data/1016049/000114554903000757/u98552e20vf.htm",
+      "confidence": "inferred",
+      "status": "existing",
+      "capacityMw": 2000,
+      "notes": "Kowloon cable circuits are documented, but individual pairings and routes are inferred."
+    },
+    {
+      "id": "pennys_bay_lantau",
+      "fromId": "pennys_bay",
+      "toId": "tung_chung_town",
+      "voltageKv": 132,
+      "source": "https://www.clp.com.hk/en/about-clp/power-generation/pennys-bay-power-station",
+      "confidence": "inferred",
+      "status": "existing",
+      "capacityMw": 300,
+      "notes": "Network connection documented; exact terminal pairing is an inferred model equivalent."
+    },
+    {
+      "id": "clp_hec_interconnector",
+      "fromId": "tai_wan_400",
+      "toId": null,
+      "voltageKv": 132,
+      "source": "https://www.legco.gov.hk/yr96-97/english/panels/es/papers/es100304.htm",
+      "confidence": "inferred",
+      "status": "existing",
+      "include": false,
+      "notes": "Three 240 MVA circuits are documented, but individual endpoints and scheduled transfers are unknown; HEC remains visual context outside CLP simulation."
+    },
+    {
+      "id": "black_point_castle_peak",
+      "fromId": "black_point",
+      "toId": "castle_peak",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/159829435",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829435
+      ],
+      "retainTraced": true,
+      "notes": "Existing traced aggregate route retained; parallel ways are not independently counted."
+    },
+    {
+      "id": "castle_peak_yuen_long",
+      "fromId": "castle_peak",
+      "toId": "yuen_long_400",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/159829460",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829460,
+        387840055
+      ],
+      "retainTraced": true,
+      "notes": "Existing traced aggregate route retained; parallel ways are not independently counted."
+    },
+    {
+      "id": "castle_peak_lei_muk_shue",
+      "fromId": "castle_peak",
+      "toId": "lei_muk_shue_400",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/159829443",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829443
+      ],
+      "retainTraced": true,
+      "notes": "Existing traced aggregate route retained; parallel ways are not independently counted."
+    },
+    {
+      "id": "black_point_shatin",
+      "fromId": "black_point",
+      "toId": "shatin_400",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/159829462",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829462,
+        159829450,
+        159829447
+      ],
+      "retainTraced": true,
+      "notes": "Existing traced aggregate route retained; parallel ways are not independently counted."
+    },
+    {
+      "id": "yuen_long_tai_po",
+      "fromId": "yuen_long_400",
+      "toId": "tai_po_400",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/190626807",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        190626807
+      ],
+      "retainTraced": true,
+      "notes": "Existing traced aggregate route retained; parallel ways are not independently counted."
+    },
+    {
+      "id": "tai_po_shatin",
+      "fromId": "tai_po_400",
+      "toId": "shatin_400",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/159829445",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829445
+      ],
+      "retainTraced": true,
+      "notes": "Existing traced aggregate route retained; parallel ways are not independently counted."
+    },
+    {
+      "id": "shatin_tsz_wan_shan",
+      "fromId": "shatin_400",
+      "toId": "tsz_wan_shan_400",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/159829433",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829433
+      ],
+      "retainTraced": true,
+      "notes": "Existing traced aggregate route retained; parallel ways are not independently counted."
+    },
+    {
+      "id": "tsz_wan_shan_tko",
+      "fromId": "tsz_wan_shan_400",
+      "toId": "tseung_kwan_o_400",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/159829446",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829446
+      ],
+      "retainTraced": true,
+      "notes": "Existing traced aggregate route retained; parallel ways are not independently counted."
+    },
+    {
+      "id": "lai_chi_kok_tsz_wan_shan",
+      "fromId": "lai_chi_kok_400",
+      "toId": "tsz_wan_shan_400",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/159829439",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829439
+      ],
+      "retainTraced": true,
+      "notes": "Existing traced aggregate route retained; parallel ways are not independently counted."
+    },
+    {
+      "id": "lei_muk_shue_lai_chi_kok",
+      "fromId": "lei_muk_shue_400",
+      "toId": "lai_chi_kok_400",
+      "voltageKv": 400,
+      "source": "https://www.openstreetmap.org/way/159829437",
+      "confidence": "inferred",
+      "status": "existing",
+      "osmWayIds": [
+        159829437,
+        159829438
+      ],
+      "retainTraced": true,
+      "notes": "Existing traced aggregate route retained; parallel ways are not independently counted."
+    }
+  ]
+}
