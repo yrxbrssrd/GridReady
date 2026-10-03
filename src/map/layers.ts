@@ -194,6 +194,7 @@ function nodeRadiusExpr(add = 0, factor = 1, load: Load = 'state'): ExpressionSp
 const HALO_OPACITY: ExpressionSpecification = ['interpolate', ['linear'], U, 0.8, 0, 0.85, 0.22, 1, 0.32, 1.2, 0.4];
 
 const TRANSPARENT = 'rgba(0,0,0,0)';
+const SOURCE_COLOR = '#c8b98f';
 /**
  * Hidden-but-drawn opacity for layers that appear later (applied fixes). MapLibre skips layers at opacity 0, so
  * their WebGL programs would compile on first show, a ~0.1-0.5 s hitch at the demo's key moment. Drawing them
@@ -215,6 +216,7 @@ export function gridLayers(withLabels: boolean, lightBasemap = false): LayerSpec
       id: LAYER.nodeHalo,
       type: 'circle',
       source: SRC_NODES,
+      filter: ['==', ['get', 'kind'], 'substation'],
       paint: {
         'circle-color': utilColor,
         'circle-radius': nodeRadiusExpr(0, 3.2, 'hi'),
@@ -324,7 +326,8 @@ export function gridLayers(withLabels: boolean, lightBasemap = false): LayerSpec
       source: SRC_NODES,
       filter: ['!', ['get', 'planned']],
       paint: {
-        'circle-color': utilColor,
+        // Power stations and imports run near capacity by design: a calm neutral, never an alarm colour.
+        'circle-color': ['case', ['==', ['get', 'kind'], 'substation'], utilColor, SOURCE_COLOR],
         'circle-radius': nodeRadiusExpr(),
         'circle-opacity': loadOpacity,
         'circle-stroke-width': 1,

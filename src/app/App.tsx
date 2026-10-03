@@ -503,7 +503,7 @@ function FixResult({ report, before, after, upgraded }: { report: FeasibilityRep
     <section className={`gr-section fix-result ${clear ? 'is-clear' : 'is-partial'}`}>
       <h3 className="gr-h3">
         Fixes applied
-        <span className="gr-h3__aside">{upgraded} assets changed, glowing blue on the map</span>
+        <span className="gr-h3__aside">{upgraded} {upgraded === 1 ? 'asset' : 'assets'} changed, glowing blue on the map</span>
       </h3>
       <div className="fix-result-row">
         <span className="dim">Worst peak</span>
