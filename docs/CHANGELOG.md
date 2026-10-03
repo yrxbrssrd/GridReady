@@ -4,6 +4,8 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Merge T-02 map layer (`src/map`): MapLibre grid map with Dark / Streets / Satellite basemaps, an offline HK outline and districts, utilization colours, pulsing overloads, draggable data centres, tooltips. Preview at `/preview/map.html`.
+
 - Merge T-08 district model: 416 OSM local sites under the 132kV substations, capacity map, `transfer_load` recommendations (`src/district`).
 - Merge T-04 UI components (`src/ui`): feasibility panel, before/after chart, timeline, legend, caption, element card, top bar. Preview at `/preview/ui.html`.
 
