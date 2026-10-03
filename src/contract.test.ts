@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { hkGrid } from './data/grid';
 import { applyRecommendations, assessDataCenter, hostingCapacity, simulateDay } from './engine';
 import { STEPS_PER_DAY, type GridEngine, type Scenario } from './types/grid';
+import { budget } from './testing/budget';
 
 const engine: GridEngine = { simulateDay, assessDataCenter, hostingCapacity, applyRecommendations };
 const base: Scenario = { dayType: 'summer_peak', demandScale: 1, dataCenters: [], outages: [] };
@@ -42,7 +43,7 @@ describe('engine contract', () => {
   it('is fast enough for interactive dragging (one day under 50 ms)', () => {
     const t0 = performance.now();
     engine.simulateDay(hkGrid, withDc);
-    expect(performance.now() - t0).toBeLessThan(50);
+    expect(performance.now() - t0).toBeLessThan(budget(50));
   });
 });
 

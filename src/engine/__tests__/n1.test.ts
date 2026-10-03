@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkN1, simulateDay } from '..';
 import { hkGrid } from '../../data/grid';
 import { STEPS_PER_DAY, type ContingencyEngine, type GridLine, type GridModel, type GridNode, type Scenario } from '../../types/grid';
+import { budget } from '../../testing/budget';
 
 const engine: ContingencyEngine = { checkN1 };
 const scenario: Scenario = { dayType: 'summer_peak', demandScale: 1, dataCenters: [], outages: [] };
@@ -126,6 +127,6 @@ describe('N-1 contingencies', () => {
     const result = checkN1(hkGrid, scenario);
     const elapsed = cpuUsage(started);
     expect(result.checked).toBe(hkGrid.lines.length + hkGrid.nodes.filter(n => n.kind === 'substation').length);
-    expect((elapsed.user + elapsed.system) / 1000).toBeLessThan(1000);
+    expect((elapsed.user + elapsed.system) / 1000).toBeLessThan(budget(1000));
   });
 });

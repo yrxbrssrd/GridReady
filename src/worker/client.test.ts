@@ -7,6 +7,7 @@ import { createEngineRuntime } from './runtime';
 import { evaluationKey, LruCache } from './cache';
 import type { EngineClient, Evaluation, EvaluationInput, WorkerRequest, WorkerResponse } from './types';
 import { referenceEvaluation, scenarioFor } from './__tests__/reference';
+import { budget } from '../testing/budget';
 
 const clients: EngineClient[] = [];
 const create = () => { const client = createEngineClient(); clients.push(client); return client; };
@@ -125,8 +126,8 @@ describe('in-thread fallback and parity', () => {
     await client.evaluate(input(4, true));
     const multi = performance.now() - multiStart;
     // Tight targets are measured independently; concurrent CI suites vary by host.
-    expect(cold).toBeLessThan(1000);
-    expect(warm).toBeLessThan(50);
+    expect(cold).toBeLessThan(budget(1000));
+    expect(warm).toBeLessThan(budget(50));
     expect(multi).toBeLessThan(2000);
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hkGrid } from '../../data/grid';
 import type { DataCenter, GridLine, GridModel, GridNode, Scenario } from '../../types/grid';
 import { applyRecommendations, assessDataCenter, DAY_FACTOR, hostingCapacity, simulateDay } from '..';
+import { budget } from '../../testing/budget';
 
 // The test runtime is Node; keep Node typings out of the browser-only project.
 type CpuTime = { user: number; system: number };
@@ -240,7 +241,7 @@ describe('performance', () => {
     // Budgets are 10 ms/day and 300 ms/assessment. Parallel agents load this machine, so fail only at 2x
     // and warn above 1x (T-10 brief, memory/lessons.md).
     if (average > 10 || assessment > 300) console.warn(`Engine over budget: day ${average.toFixed(2)} ms, assessment ${assessment.toFixed(2)} ms`);
-    expect(average, `120-node mean ${average.toFixed(2)} ms`).toBeLessThan(20);
-    expect(assessment, `120-node assessment ${assessment.toFixed(2)} ms`).toBeLessThan(600);
+    expect(average, `120-node mean ${average.toFixed(2)} ms`).toBeLessThan(budget(20));
+    expect(assessment, `120-node assessment ${assessment.toFixed(2)} ms`).toBeLessThan(budget(600));
   });
 });
