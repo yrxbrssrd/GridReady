@@ -29,3 +29,10 @@ Data-centre operators and developers in HK wait months to learn whether, where a
 - Pilot: run it internally on CLP's pending Northern Metropolis connection requests.
 - Then: all new connections over 1 MW, then a customer-facing self-serve tool.
 - Later: EV hubs, electrified buildings, CLP's other networks.
+
+## Data honesty (pitch line)
+
+- **Public:** 400kV overhead routes (visible, traced in OSM), substation sites, plant capacities, peak demand, asset counts (CLP annual report: 257 primary substations).
+- **Not public:** the underground 132kV and 11kV cables, ratings, real loads, switching. All of ours are estimates, labelled in the UI.
+- **Judge question "isn't grid data confidential?"** "Yes. That's why we built it on public data only. The engine takes CLP's real network data in the same format, so the pilot is CLP plugging in its own data internally, and every estimate becomes exact."
+- **HK Island and Lamma are HK Electric's area, not CLP's.** They're shown only as grey context, never simulated. Shenzhen (China Southern Grid) is the same.
