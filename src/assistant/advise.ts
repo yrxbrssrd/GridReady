@@ -93,12 +93,15 @@ export function advise(input: AdviceInput): Advice[] {
   const spare = Math.max(0, report.hostingCapacityMw - dc.capacityMw);
   const localBinds = local !== undefined && Number.isFinite(local.availableMw)
     && local.availableMw <= spare && local.limitedBy !== 'backbone';
+  // District headroom is clamped to zero, so it cannot distinguish a full site from an overloaded one.
+  const checkLocal = feasible && localBinds && local.availableMw === 0;
   const connectionRefs = [dc.connectNodeId, ...(dc.connectSiteId ? [dc.connectSiteId] : [])];
   const bullets: Advice[] = [{
     kind: 'verdict', refIds: connectionRefs,
-    text: named(elementName(grid, dc.connectNodeId), name => feasible
-      ? `${fmtMw(dc.capacityMw)} fits the model at ${name}.`
-      : `${fmtMw(dc.capacityMw)} does not fit at ${name}: ${fmtMw(report.hostingCapacityMw)} available.`),
+    text: named(elementName(grid, dc.connectNodeId), name => checkLocal
+      ? `${fmtMw(dc.capacityMw)} fits the backbone at ${name}; local loading needs a check.`
+      : feasible ? `${fmtMw(dc.capacityMw)} fits the model at ${name}.`
+        : `${fmtMw(dc.capacityMw)} does not fit at ${name}: ${fmtMw(report.hostingCapacityMw)} available.`),
   }];
   const worst = report.violations.reduce<Violation | undefined>((a, b) =>
     !a || b.peakUtilization > a.peakUtilization ? b : a, undefined);

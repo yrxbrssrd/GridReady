@@ -155,6 +155,17 @@ describe('deterministic advice', () => {
     expect(advise(input)[1].text).toContain('Local feeder limits the local connection, with 0 MW spare');
   });
 
+  it('does not certify a local connection when zero-clamped headroom can conceal an overload', () => {
+    const input = example();
+    input.report.verdict = 'feasible';
+    input.dataCenter.capacityMw = 20;
+    input.local = { availableMw: 0, limitedBy: 'site' };
+    const bullets = advise(input);
+    expect(bullets).toHaveLength(3);
+    expect(bullets[0].text).toBe('20 MW fits the backbone at Sandy Ridge; local loading needs a check.');
+    expect(bullets[1].text).toContain('0 MW after connection');
+  });
+
   it('shortens long names without discarding the peak, time or reference id', () => {
     const input = example();
     input.grid.nodes[0].name = 'Sandy Ridge — future data centre and industrial development ' + 'North '.repeat(20);
