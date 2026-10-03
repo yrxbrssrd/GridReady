@@ -1,6 +1,6 @@
 # Decision log
 
-Orchestrator only (propose new decisions in `notes/<agent>.md` or a handoff note). Newest last. Format: ID, date, decision, why, rejected alternatives.
+Orchestrator only (propose new decisions in `notes/<agent>-notes.md` or a handoff note). Newest last. Format: ID, date, decision, why, rejected alternatives.
 
 ### D-01 2026-10-03 Track: Urbanization (CLP)
 - Why: sponsor track with a concrete, visual grid problem where deep tech shows. Chosen by the project owner after comparing all three tracks.

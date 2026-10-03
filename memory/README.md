@@ -18,11 +18,11 @@ This folder is the project's memory. It holds what every agent (Claude, GPT, Kim
 | [domain-grid.md](domain-grid.md) | HK grid facts, CLP business model, ratings, data sources (verified vs estimate) | Engine, data, recommendations, any number shown in the UI |
 | [glossary.md](glossary.md) | Terms and units (MW, hosting capacity, N-1, DC power flow...) | When a term is unclear |
 | [lessons.md](lessons.md) | Things that went wrong or surprised us, and the fix | Before debugging, before repeating a setup step |
-| `notes/<agent>.md` | Each agent's own append-only notes | Writing: your own file only. Reading: all |
+| `notes/<agent>-notes.md` | Each agent's own append-only notes | Writing: your own file only. Reading: all |
 
 ## Writing rules
 
-- **Your own notes:** append to `memory/notes/<agent>.md` on your feature branch. Date each entry. Only you write that file, so it never conflicts.
+- **Your own notes:** append to `memory/notes/<agent>-notes.md` on your feature branch. Date each entry. Only you write that file, so it never conflicts.
 - **Canonical files** (everything else in `memory/`): orchestrator only. The orchestrator promotes useful notes into them when merging, and marks the note entry `[promoted]`.
 - **What belongs here:** anything a different model would need next week. A decision and its reason, a fact with its source, a gotcha, an assumption the code depends on.
 - **What does not belong:** what the code or git history already shows, task status (that's `docs/TASKS.md`), secrets.

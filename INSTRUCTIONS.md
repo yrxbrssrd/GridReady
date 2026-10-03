@@ -13,7 +13,7 @@ You don't share chat history or memory with the other models. The repo is the on
 5. **[`src/types/grid.ts`](src/types/grid.ts)**: the engine and UI contract.
 6. The newest entries in `memory/notes/*.md` from other agents.
 
-**Before you stop**, record anything another model will need later (a decision you made inside your scope, a fact with its source, a gotcha) in `memory/notes/<agent>.md`. Rules are in section 5a.
+**Before you stop**, record anything another model will need later (a decision you made inside your scope, a fact with its source, a gotcha) in `memory/notes/<agent>-notes.md`. Rules are in section 5a.
 
 ## 1. Roles
 
@@ -70,7 +70,7 @@ The main checkout `~/Code/hackathon-hongkong` belongs to the orchestrator.
 1. **Assign.** The orchestrator adds the task to `docs/TASKS.md` on `dev` with an ID (`T-01`), owner, scope, files the task may touch, and a definition of done.
 2. **Start.** The implementer cuts the branch (section 3) and reads the task entry. Stay inside the listed scope and files. If you must touch something outside it, say so in your handoff note.
 3. **Build.** Small commits, imperative subjects under 72 chars, prefixed with the task ID: `T-03 Add bandpass filter`.
-4. **Hand off.** When done (or blocked), add anything worth remembering to `memory/notes/<agent>.md`, write `docs/handoff/<agent>-<task-id>.md` (template in section 6), commit both, push the branch, and stop. Do not start new work until the orchestrator assigns it.
+4. **Hand off.** When done (or blocked), add anything worth remembering to `memory/notes/<agent>-notes.md`, write `docs/handoff/<agent>-<task-id>.md` (template in section 6), commit both, push the branch, and stop. Do not start new work until the orchestrator assigns it.
 5. **Review and merge.** The orchestrator runs the quality pass (section 7), merges into `dev` with `--no-ff`, updates `docs/CHANGELOG.md`, `docs/TASKS.md` and `docs/ISSUES.md`, and deletes the branch.
 6. **Release.** When `dev` is demoable and passes the quality bar, the orchestrator, and only the orchestrator, merges `dev` into `main` and pushes. Nothing reaches `main` any other way: no feature branch, hotfix or direct commit goes to `main`. A fix for `main` is made on a feature branch, merged into `dev`, then released.
 
@@ -86,7 +86,7 @@ To avoid merge conflicts between parallel branches, shared tracking files have a
 | `docs/ISSUES.md` | Open bugs, risks, questions | Orchestrator only |
 | `docs/handoff/<agent>-<task-id>.md` | Your report for one task | The implementer who owns the task |
 | `README.md` | Setup and run instructions | Orchestrator (implementers propose changes in handoff) |
-| `memory/notes/<agent>.md` | Your own long-term notes, append-only | That agent only |
+| `memory/notes/<agent>-notes.md` | Your own long-term notes, append-only | That agent only |
 | `memory/*.md` (all other files) | Canonical shared memory | Orchestrator only (promotes from notes) |
 
 Implementers report bugs, risks and questions **in their handoff note**. The orchestrator copies them into `ISSUES.md`.
@@ -95,7 +95,7 @@ Implementers report bugs, risks and questions **in their handoff note**. The orc
 
 `memory/` holds what any model must know that the code and git history don't show: decisions and their reasons, researched facts with sources, domain knowledge and lessons. See [`memory/README.md`](memory/README.md) for the index and the retrieval order.
 
-- **Write** your notes to `memory/notes/<agent>.md` on your feature branch. Append only, dated, short. You are its only writer, so it never conflicts.
+- **Write** your notes to `memory/notes/<agent>-notes.md` on your feature branch. Append only, dated, short. You are its only writer, so it never conflicts.
 - **Don't edit** the canonical files (`decisions.md`, `product.md`, `domain-*.md`, `glossary.md`, `lessons.md`). The orchestrator promotes notes into them at merge time.
 - **Every number needs a source on the same line.** Mark anything unverified as an estimate.
 - **Don't store** task status (use `docs/TASKS.md`), code that is already in the repo, or secrets.
@@ -145,7 +145,7 @@ Each tool may keep its own local config (`CLAUDE.md`, `OPENCODE.md`, `AGENTS.md`
 
 ```markdown
 You are <agent> in a multi-agent team. Follow ./INSTRUCTIONS.md exactly (start with section 0).
-Shared long-term memory is in ./memory/ (read memory/README.md). Write your notes to memory/notes/<agent>.md.
+Shared long-term memory is in ./memory/ (read memory/README.md). Write your notes to memory/notes/<agent>-notes.md.
 Your branch prefix is <agent>/. Your current task is in docs/TASKS.md.
 ```
 
