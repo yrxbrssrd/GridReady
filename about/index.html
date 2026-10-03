@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14171b" />
+    <title>About · GridReady</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script type="module" src="/src/pages/page.ts"></script>
+  </head>
+  <body>
+    <header class="page-top">
+      <a class="page-brand" href="../"><i></i>GridReady</a>
+      <nav class="page-nav">
+        <a href="../method/">How it works</a>
+        <a href="../data/">Data</a>
+        <a href="./" aria-current="page">About</a>
+        <a class="page-cta" href="../">Open the planner</a>
+      </nav>
+    </header>
+    <article>
+      <div class="kicker">About</div>
+      <h1>Grid answers in seconds, not months</h1>
+      <p class="lede">Hong Kong is racing to build data centers, and grid connection is the bottleneck. GridReady tells a developer, and CLP, whether a site can be supplied, what breaks, and what it takes to fix, before anyone buys land.</p>
+
+      <h2><span class="n">01</span>The problem</h2>
+      <p>Operators wait months to learn whether CLP's grid can supply a site, and CLP engineers assess each request by hand. In the Northern Metropolis alone, campuses like Sandy Ridge (HK$23.8bn) are coming, and the market already faces acute power constraints.</p>
+
+      <h2><span class="n">02</span>Who it helps</h2>
+      <ul>
+        <li><strong>Developers and operators:</strong> an answer in seconds on where to build, how many MW are available today, and which upgrades a full connection needs.</li>
+        <li><strong>CLP:</strong> faster, better-targeted connections. New load and the network investment it needs grow the regulated asset base (Scheme of Control). Engineers spend their time on viable sites.</li>
+        <li><strong>The city:</strong> fewer surprise overloads. The tool shows what running equipment over its rating would cost in wear and outages.</li>
+      </ul>
+
+      <h2><span class="n">03</span>Pilot and route to scale</h2>
+      <ol>
+        <li><strong>Pilot:</strong> run GridReady internally on CLP's real network data for pending Northern Metropolis connection requests, and compare against CLP's own studies.</li>
+        <li><strong>Then:</strong> every new connection over 1 MW, and a self-serve version for developers.</li>
+        <li><strong>Later:</strong> EV charging hubs, electrified buildings, and CLP's networks elsewhere.</li>
+      </ol>
+      <div class="ok">Built only on public data. The engine takes CLP's real network data in the same format, so the pilot turns every estimate into fact.</div>
+
+      <h2><span class="n">04</span>Design</h2>
+      <p>The interface follows control-room HMI principles (ANSI/ISA-101). The screen stays neutral grey while the grid is healthy, and colour appears only when something is abnormal, so an overloaded transformer is visible before anyone reads a number. A guided Place → Review → Fix flow lets a first-time user reach a decision in under a minute.</p>
+
+      <p class="foot">Built at the HK AI Summit hackathon (BUILD ACROSS), Urbanization track, October 2026. <a href="../method/">How it works</a> · <a href="../data/">Data and sources</a></p>
+    </article>
+  </body>
+</html>
