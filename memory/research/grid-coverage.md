@@ -73,4 +73,47 @@ Implication: our model's 58 primary (132kV) nodes are about a quarter of CLP's ~
 
 ## Transmission links (400kV and 132kV)
 
-_Pending: the second research agent's report will be appended here._
+From the second research agent, 2026-10-03. Lengths were measured from OSM geometry (Overpass). OSM has better topology than the T-03 model uses.
+
+| from | to | V | type | circuits | km | source |
+|---|---|---|---|---|---|---|
+| Black Point PS | Castle Peak PS | 400 | overhead | ? | 4.5 | OSM way 159829435 |
+| Castle Peak PS | Yuen Long | 400 | overhead | ? | ~19 | OSM 159829460 + 387840055 |
+| Castle Peak PS | Lei Muk Shue | 400 | overhead | 1 (cables=3) | 27.3 | OSM 159829443 |
+| Lei Muk Shue | Yuen Long | 400 | overhead | 1 (cables=3) | 15.1 | OSM 159829436 (**not in T-03 model**) |
+| Black Point PS | Sha Tin | 400 | overhead | 2 | ~40, north of Tai Mo Shan | OSM 159829462, 159829450/452, 159829447 (endpoints inferred by proximity) |
+| Yuen Long | Tai Po | 400 | overhead | ? | 13.3 | OSM 190626807 |
+| Tai Po | Sha Tin | 400 | overhead | 2 | 10.9 | OSM 159829445 |
+| Sha Tin | Tsz Wan Shan | 400 | overhead | 2 | 6.1 | OSM 159829433 |
+| Tsz Wan Shan | Tseung Kwan O | 400 | overhead | 2 | 7.5 | OSM 159829446 |
+| Lai Chi Kok | Tsz Wan Shan | 400 | overhead | 2 | 5.5 | OSM 159829439 |
+| Lei Muk Shue | Lai Chi Kok | 400 | overhead | 2 ways × 2 cct | 4.8 / 5.1 | OSM 159829437/438; EP-387/2010 via https://web.archive.org/web/2023/https://epd.gov.hk/eia/register/permit/latest/ep3872010.htm |
+| Yuen Long | Shenzhen (unidentified) | 400 | overhead | 2 | 28.4 (~12 in HK, inferred) | OSM 107441915 (**cross-border tie, not in model**) |
+| Tai Po | Daya Bay NPS (22.598,114.541) | 400 (OSM says 500) | overhead via Sha Tau Kok | 2 | 54.1 | OSM 189060310; https://www.hko.gov.hk/en/radiation/monitoring/gnps.html |
+| Lai Chi Kok / Tsz Wan Shan | Yau Ma Tei / Tai Wan | 400 | underground cable | "five 400kV cable circuits into Kowloon" (2002); pairing inferred | ? | https://www.sec.gov/Archives/edgar/data/1016049/000114554903000757/u98552e20vf.htm |
+| Castle Peak PS | Airport 'A' S/S (22.3137,113.9409) | 132 | submarine | 1 | 6.2 (2007-09) | https://www.info.gov.hk/gia/general/200704/20/P200704200128.htm |
+| Penny's Bay PS | Lantau 132kV network, submarine to NT | 132 | submarine | ? | ? | https://www.clp.com.hk/en/about-clp/power-generation/pennys-bay-power-station |
+| Cheung Sha | Tung Chung | 132? | underground | ? | 3.3 in country park | EP-611/2022 via web.archive.org |
+| Castle Peak PS | toward Tsuen Wan / Lei Muk Shue | 132 | cable tunnel, then overhead | ? | 4.4 + 16.3 (gap inferred) | OSM 1244847241, 161086736 |
+| Lei Muk Shue | Sha Tin | 132 | overhead | ? | 3.8 | OSM 159829434 |
+| Lei Muk Shue | Tsz Wan Shan | 132 | overhead | ? | 6.9 | OSM 159829444 |
+| Tsz Wan Shan area | Tseung Kwan O | 132 | overhead | ? | ~6 | OSM 188837275/278/279, 190728390 |
+| CLP Kowloon | HEC Hong Kong Island | 132 | submarine | 3 × 240 MVA | ? | https://www.legco.gov.hk/yr96-97/english/panels/es/papers/es100304.htm |
+
+### 400kV nodes
+
+- OSM's 9 named 400kV substations match the model exactly. "11 EHV substations" comes from Yearbook 2004 (https://yearbook.gov.hk/2004/en/12_24.htm). The other two are probably the Black Point and Castle Peak switchyards (inferred). No Lok Ma Chau or Lantau 400kV station exists.
+- Ho To West at Lok Ma Chau is 132kV, opened 2026: https://www.clpgroup.com/content/dam/clp-group/channels/media/document/2026/20260410_en.pdf.coredownload.pdf
+- OSM Lantau substations: Airport A (22.3137,113.9409), Airport B (22.2943,113.9231), Tung Chung Town (22.2894,113.9368), Tong Fuk Switching (22.2275,113.9313), CLP HZMB 132kV (22.3157,113.9484).
+
+### What T-14 should change
+
+1. Add **Lei Muk Shue – Yuen Long 400kV** and the **Yuen Long – Shenzhen** cross-border tie: an `import` node at the border, with conservative capacity and flagged as an estimate.
+2. **Daya Bay route:** use the real OSM geometry (OSM 189060310) as `path`.
+3. Add the real **132kV overhead links**: Lei Muk Shue – Sha Tin, Lei Muk Shue – Tsz Wan Shan, Tsz Wan Shan – Tseung Kwan O. Also the **Castle Peak – Airport A submarine** and the **Castle Peak – Tsuen Wan cable tunnel**.
+4. **Lantau:** use the real OSM substations (Airport A/B, Tong Fuk, HZMB) instead of synthetic ones.
+5. **Kowloon 400kV cables:** keep them as manual and inferred.
+
+**Gotchas:**
+- Most EPD EIA URLs 404 after the site revamp; web.archive.org/web/2023/... works.
+- If overpass-api.de is flaky, the overpass.private.coffee mirror worked.

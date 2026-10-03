@@ -4,6 +4,9 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Merge T-10 (GPT): engine and district calculations run in a Web Worker with latest-wins scheduling and memoisation. The app now uses `createEngineClient().evaluate`, so the UI thread only renders. Engine timing test fails only at 2x budget.
+- Grid coverage research complete (`memory/research/grid-coverage.md`): 37 substations and 23 links, sourced. Feeds T-14.
+
 - Merge T-13 map polish: flat map, halo only on loaded elements, smooth district heatmaps, instant first paint with basemap crossfade, about 49 fps playback (from 19 to 31). Fix data-center connector drift (marker CSS overrode MapLibre positioning).
 - Problems strip at the bottom, fixes and advice in the inspector, "Data center N" naming, UI colours aligned to the design palette.
 - Assign T-14 grid coverage to GPT.
