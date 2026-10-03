@@ -140,7 +140,11 @@ const addLine = (from, to, voltageKv, capacityMw, lengthKm, extra = {}) => {
     ...extra,
   });
 };
-for (const r of routes.values()) addLine(r.from, r.to, 400, 4000, r.lengthKm, { path: r.path, source: 'osm' });
+// Routes stop where they enter a substation's footprint; extend them to the node so lines visibly connect.
+for (const r of routes.values()) {
+  const path = [nodeById.get(r.from).lngLat, ...r.path, nodeById.get(r.to).lngLat];
+  addLine(r.from, r.to, 400, 4000, r.lengthKm, { path, source: 'osm' });
+}
 
 // 400kV links missing from OSM (urban underground cables and the Daya Bay link). Routes are straight-line guesses.
 for (const [a, b] of [
