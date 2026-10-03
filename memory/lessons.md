@@ -11,3 +11,4 @@ Orchestrator only. Format: date, what happened, fix or rule.
 - 2026-10-03: Parallel agents sharing the in-app browser pane navigate each other's tabs. Give each agent its own port and tab, or a headless browser.
 - 2026-10-03: Several Claude sub-agents appending to `memory/notes/claude-notes.md` conflict at every merge. Resolve by keeping both sides.
 - 2026-10-03: `npx vitest run | grep Tests` hides failures from `&&` chains. Gate merges on the vitest exit code. The engine's 10 ms perf test flakes when other agents load the machine (10.6 ms seen). T-10 should make timing tests robust (median of runs, relative budget).
+- 2026-10-03: nginx resolves a plain `proxy_pass http://gridready:8080/` at load time and refuses to start if the container is down, which would take kuular.site offline. Use `resolver 127.0.0.11` with a variable upstream and a `rewrite` for the prefix (`infra/nginx.gridready.conf`).

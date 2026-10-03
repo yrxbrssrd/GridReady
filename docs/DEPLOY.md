@@ -22,7 +22,7 @@ browser → nginx (kuular.site)
    ```
    The VPS is in Moscow, and the Anthropic API does not serve Russia, so calls from this server will likely be refused. The app then falls back to the rule-based assistant automatically.
 3. **Container:** add the `gridready` service from `infra/docker-compose.gridready.yml` to `/srv/kuular.site/docker-compose.yml`, then run `docker compose up -d gridready`.
-4. **nginx:** paste `infra/nginx.gridready.conf` into the kuular.site `server` block. Then run `docker compose exec nginx nginx -t` and `docker compose exec nginx nginx -s reload`. Use the nginx service name from that compose file if it differs.
+4. **nginx:** paste `infra/nginx.gridready.conf` into the HTTPS (`listen 443`) `server` block of `/srv/kuular.site/nginx/conf.d/kuular.site.conf`. Don't edit the main `nginx.conf`. Then run `docker compose exec nginx nginx -t` and `docker compose exec nginx nginx -s reload`. Use the nginx service name from that compose file if it differs. Until the first deploy, the path returns 502. That's expected, and the rest of the site is unaffected.
 
 ## One-time setup in GitLab (this project)
 
