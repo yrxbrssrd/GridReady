@@ -73,3 +73,7 @@ Orchestrator only (propose new decisions in `notes/<agent>-notes.md` or a handof
 - What: nginx config, the `/hackathon-oct-3/` snippet and docker-compose (nginx, certbot, gridready) live in the website repo's `infra/`. CI validates them with `nginx -t` and applies them via a root-owned script that rolls back on failure. This repo deploys only the app.
 - Why: the owner wants every server change made from Git. "nginx belongs to the website, so its link to the hackathon does too."
 - Also: `/api/briefing` (Claude Opus 5.5 on demand, numbers checked). Overload cost estimates (IEEE C57.91 wear and VoLL outage risk). Read-only `/method`, `/data` and `/about` pages.
+
+### D-15 2026-10-04 Green-to-red utilization colours restored; thicker lines
+- What: healthy equipment is green again, not grey. Light lines are 400kV 2.8px and 132kV 1.7px at 90% opacity.
+- Why: the owner found grey blended into the satellite and dark basemaps and looked thin. This overrides the grey part of D-13.

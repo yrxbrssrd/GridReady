@@ -2,8 +2,8 @@ import type { Violation } from '../types/grid';
 
 /** Utilization colour scale shared with the map. Stops are [utilization ratio, hex]. */
 export const UTIL_STOPS: ReadonlyArray<readonly [number, string]> = [
-  [0, '#8f99a3'],
-  [0.6, '#b4bcc4'],
+  [0, '#3fb950'],
+  [0.6, '#9bc53d'],
   [0.8, '#e3a33a'],
   [1.0, '#f85149'],
   [1.2, '#b62324'],

@@ -29,13 +29,13 @@ export function nearestSubstation(
 export const NEUTRAL_COLOR = '#8a929b';
 
 /**
- * Utilization colour scale (map and UI share it), ISA-101 style: neutral grey while healthy, colour only when
- * abnormal. Linear in RGB between stops,
+ * Utilization colour scale (map and UI share it): green while healthy, amber near the limit, red over it.
+ * (Grey for healthy was tried and dropped: it blended into the basemaps.) Linear in RGB between stops,
  * the same as MapLibre's `interpolate`. Amber at 0.8 (WARNING_UTILIZATION), red at 1.0 (OVERLOAD_UTILIZATION).
  */
 export const UTILIZATION_COLOR_STOPS: ReadonlyArray<readonly [number, string]> = [
-  [0, '#8f99a3'],
-  [0.6, '#b4bcc4'],
+  [0, '#3fb950'],
+  [0.6, '#9bc53d'],
   [0.8, '#e3a33a'],
   [1.0, '#f85149'],
   [1.2, '#b62324'],
