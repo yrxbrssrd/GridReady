@@ -11,20 +11,16 @@ import {
   Timeline,
   TopBar,
   UtilizationChart,
-  elementName,
   fmtMw,
-  fmtPct,
   stepToTime,
-  utilColor,
 } from '../ui';
-import { Dock, DockSection, Tabs } from './Dock';
+import { Dock, DockSection } from './Dock';
+import { Problems, problemsFromViolations, type Problem } from './Problems';
 import { createDemoController } from './demoController';
 import { interimAdvice } from './interimAdvice';
 import { SiteCard } from './SiteCard';
 import { useGridApp } from './useGridApp';
 import './app.css';
-
-type BottomTab = 'chart' | 'assistant' | 'issues';
 
 const BASEMAPS: { id: Basemap; label: string }[] = [
   { id: 'dark', label: 'Dark' },
@@ -40,12 +36,11 @@ export function App() {
   const [basemap, setBasemap] = useState<Basemap>('dark');
   const [showDistrict, setShowDistrict] = useState(true);
   const [zoom, setZoom] = useState(10);
-  const [tab, setTab] = useState<BottomTab>('assistant');
   const [caption, setCaption] = useState('');
   const [hoverIds, setHoverIds] = useState<string[] | null>(null);
 
   const demo = useMemo(
-    () => createDemoController({ app: appRef, map: mapRef, setCaption, setChartOpen: (open) => setTab(open ? 'chart' : 'assistant') }),
+    () => createDemoController({ app: appRef, map: mapRef, setCaption, setChartOpen: () => {} }),
     [],
   );
   useEffect(() => {
@@ -55,18 +50,23 @@ export function App() {
 
   const { activeDc, report, selection, fixesApplied, stepResult } = app;
   const districtView = zoom >= DISTRICT_MIN_ZOOM;
-  const chartIds = useMemo(() => (report?.violations ?? []).slice(0, 5).map((v) => v.elementId), [report]);
+  const chartIds = useMemo(() => (report?.violations ?? []).slice(0, 3).map((v) => v.elementId), [report]);
   const selectedSite = selection?.kind === 'site' ? districtModel.sites.find((s) => s.id === selection.id) : undefined;
   const advice = useMemo(() => (activeDc && report ? interimAdvice(app.baseGrid, activeDc, report) : []), [activeDc, report, app.baseGrid]);
 
-  const issues = useMemo(() => {
+  // Bottom dock: the active data center's violations, or, with none, everything loaded at the current step.
+  const problems: Problem[] = useMemo(() => {
+    if (report) return problemsFromViolations(report.violations);
     if (!stepResult) return [];
-    const rows = [
+    const rows: Problem[] = [
       ...Object.entries(stepResult.nodes).map(([id, s]) => ({ id, kind: 'node' as const, u: s.utilization })),
       ...Object.entries(stepResult.lines).map(([id, s]) => ({ id, kind: 'line' as const, u: s.utilization })),
-    ];
-    return rows.filter((r) => r.u >= WARNING_UTILIZATION).sort((a, b) => b.u - a.u);
-  }, [stepResult]);
+    ]
+      .filter((r) => r.u >= WARNING_UTILIZATION)
+      .map((r) => ({ id: r.id, kind: r.kind, peak: r.u, severity: r.u > 1 ? ('overload' as const) : ('warning' as const), startStep: app.step, endStep: app.step }));
+    return rows.sort((a, b) => b.peak - a.peak);
+  }, [report, stepResult, app.step]);
+  const overloads = problems.filter((p) => p.severity === 'overload').length;
 
   const highlightIds = hoverIds ?? app.highlightIds;
   const inspectorTitle =
@@ -75,7 +75,7 @@ export function App() {
       : selectedSite
         ? 'Inspector · Local substation'
         : activeDc
-          ? 'Inspector · Data centre'
+          ? 'Inspector · Data center'
           : 'Inspector';
 
   return (
@@ -83,11 +83,11 @@ export function App() {
       <div className="app-menubar">
         <TopBar
           title="GridReady"
-          subtitle={`CLP grid · ${app.dataCenters.length} data centre${app.dataCenters.length === 1 ? '' : 's'} · ${districtView ? 'District view' : 'City view'}`}
+          subtitle={`CLP grid · ${app.dataCenters.length} data center${app.dataCenters.length === 1 ? '' : 's'} · ${districtView ? 'District view' : 'City view'}`}
           right={
             <>
               <button className="ui-btn" onClick={() => app.setPlacing(!app.placing)} aria-pressed={app.placing}>
-                {app.placing ? 'Placing: click map' : 'Add data centre'}
+                {app.placing ? 'Placing: click map' : 'Add data center'}
               </button>
               <button className="ui-btn" onClick={() => demo.reset()}>
                 Reset
@@ -109,7 +109,7 @@ export function App() {
           />
         </DockSection>
 
-        <DockSection title="Data centres" aside={<span className="mono dim">{app.dataCenters.length}</span>}>
+        <DockSection title="Data centers" aside={<span className="mono dim">{app.dataCenters.length}</span>}>
           {app.dataCenters.length === 0 ? (
             <p className="dim small">None yet. Click the map to place one.</p>
           ) : (
@@ -183,7 +183,7 @@ export function App() {
           <span>{districtView ? 'District' : 'City'}</span>
           <span className="mono">z{zoom.toFixed(1)}</span>
           <span className="mono">{stepToTime(app.step)}</span>
-          {app.placing && <span className="accent">Click to place a data centre</span>}
+          {app.placing && <span className="accent">Click to place a data center</span>}
         </div>
         <Caption text={caption} />
       </main>
@@ -207,15 +207,31 @@ export function App() {
               report={report}
               loading={app.assessing && !report}
               fixesApplied={fixesApplied}
-              onApplyFixes={() => {
-                app.setFixesApplied(true);
-                setTab('chart');
-              }}
+              onApplyFixes={() => app.setFixesApplied(true)}
               onResetFixes={() => app.setFixesApplied(false)}
               onSelectElement={(id) => app.setSelection({ id, kind: app.baseGrid.lines.some((l) => l.id === id) ? 'line' : 'node' })}
               onUseAlternative={(nodeId) => app.moveToAlternative(activeDc.id, nodeId)}
               onChangeDataCenter={(patch) => app.updateDataCenter(activeDc.id, patch)}
               onRemove={() => app.removeDataCenter(activeDc.id)}
+              showViolations={false}
+              advice={
+                advice.length > 0 && (
+                  <section className="gr-section">
+                    <h3 className="gr-h3">
+                      Assistant
+                      <span className="gr-h3__aside">what to do</span>
+                    </h3>
+                    <ul className="advice">
+                      {advice.map((a, i) => (
+                        <li key={i} onMouseEnter={() => a.refIds && setHoverIds(a.refIds)} onMouseLeave={() => setHoverIds(null)}>
+                          <span className="advice-n mono">{i + 1}</span>
+                          <span>{a.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )
+              }
             />
             {activeDc.connectSiteId && <p className="inspector-note">Connects locally at 11kV (30 MW or less). Zoom in to see the district network.</p>}
           </>
@@ -223,7 +239,7 @@ export function App() {
           <div className="empty">
             <p>Nothing selected.</p>
             <ol>
-              <li>Click the map to place a data centre (300 MW by default).</li>
+              <li>Click the map to place a data center (300 MW by default).</li>
               <li>Read what breaks and when, then the fixes, here.</li>
               <li>Zoom into a district to see local substations and spare capacity.</li>
             </ol>
@@ -246,63 +262,37 @@ export function App() {
             dayLabel={app.dayType === 'summer_peak' ? 'Hot summer weekday' : app.dayType === 'winter' ? 'Winter weekday' : 'Typical weekday'}
           />
         </div>
-        <Tabs<BottomTab>
-          tabs={[
-            { id: 'assistant', label: 'Assistant' },
-            { id: 'chart', label: 'Day chart' },
-            { id: 'issues', label: 'Issues', badge: issues.length },
-          ]}
-          active={tab}
-          onChange={setTab}
-          right={<span className="dim small">Ratings and the 132/11kV network are estimates from public data.</span>}
-        />
-        <div className="bottom-body">
-          {tab === 'assistant' &&
-            (advice.length ? (
-              <ul className="advice">
-                {advice.map((a, i) => (
-                  <li key={i} onMouseEnter={() => a.refIds && setHoverIds(a.refIds)} onMouseLeave={() => setHoverIds(null)}>
-                    <span className="advice-n mono">{i + 1}</span>
-                    {a.text}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="dim pad">Place or select a data centre to get advice on what to fix.</p>
-            ))}
-          {tab === 'chart' &&
-            (report ? (
+        <div className="bottom-main">
+          <div className="bottom-problems">
+            <div className="bottom-head">
+              <span className="dock-title">{report ? 'What breaks' : `Loaded at ${stepToTime(app.step)}`}</span>
+              {overloads > 0 && <span className="bottom-count">{overloads} over rating</span>}
+              <span className="bottom-note dim">Ratings and the 132/11kV network are estimates from public data.</span>
+            </div>
+            <Problems
+              grid={app.grid}
+              problems={problems}
+              before={app.before}
+              after={app.after}
+              step={app.step}
+              selectedId={selection?.id ?? null}
+              onSelect={(id, kind) => app.setSelection({ id, kind })}
+              onHover={(id) => setHoverIds(id ? [id] : null)}
+              emptyText={report ? 'Nothing goes over its rating with this data center.' : `Nothing above 80% of its rating at ${stepToTime(app.step)}.`}
+            />
+          </div>
+          <div className="bottom-chart">
+            <div className="bottom-head">
+              <span className="dock-title">Day chart</span>
+            </div>
+            {report && chartIds.length > 0 ? (
               <div className="chart-wrap">
-                <UtilizationChart grid={app.baseGrid} before={app.before} after={app.after} elementIds={chartIds} currentStep={app.step} height={150} onStepClick={app.setStep} />
+                <UtilizationChart grid={app.baseGrid} before={app.before} after={app.after} elementIds={chartIds} currentStep={app.step} height={168} onStepClick={app.setStep} />
               </div>
             ) : (
-              <p className="dim pad">The chart shows the most loaded elements across the day once a data centre is placed.</p>
-            ))}
-          {tab === 'issues' &&
-            (issues.length ? (
-              <table className="issues">
-                <thead>
-                  <tr>
-                    <th>Element</th>
-                    <th>Type</th>
-                    <th className="num">Load at {stepToTime(app.step)}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {issues.map((r) => (
-                    <tr key={r.id} onClick={() => app.setSelection({ id: r.id, kind: r.kind })} className={selection?.id === r.id ? 'is-on' : ''}>
-                      <td>{elementName(app.grid, r.id)}</td>
-                      <td className="dim">{r.kind === 'node' ? 'Substation / plant' : 'Line'}</td>
-                      <td className="num mono" style={{ color: utilColor(r.u) }}>
-                        {fmtPct(r.u)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p className="dim pad">Nothing above 80% of its rating at {stepToTime(app.step)}.</p>
-            ))}
+              <p className="dim pad">Load across the day for the elements a data center stresses.</p>
+            )}
+          </div>
         </div>
       </section>
     </div>

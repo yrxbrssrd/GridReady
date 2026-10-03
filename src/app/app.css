@@ -3,7 +3,7 @@
 .app {
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr) 340px;
-  grid-template-rows: 32px minmax(0, 1fr) 232px;
+  grid-template-rows: 32px minmax(0, 1fr) 222px;
   grid-template-areas:
     'menu menu menu'
     'left view right'
@@ -21,7 +21,7 @@
 .app-left { grid-area: left; }
 .app-right { grid-area: right; }
 .app-viewport { grid-area: view; position: relative; background: var(--bg); }
-.app-bottom { grid-area: bottom; display: grid; grid-template-rows: 36px 26px minmax(0, 1fr); }
+.app-bottom { grid-area: bottom; display: grid; grid-template-rows: 36px minmax(0, 1fr); }
 
 .app-viewport > .gm-root { position: absolute; inset: 0; }
 
@@ -135,25 +135,49 @@
 /* ---------- Bottom dock ---------- */
 
 .bottom-timeline { border-bottom: 1px solid var(--line); }
-.tabs { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); background: var(--panel-2); }
-.tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  border: 0;
-  border-right: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  font-size: 11.5px;
+.bottom-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 38%); min-height: 0; }
+.bottom-problems, .bottom-chart { display: flex; flex-direction: column; min-height: 0; }
+.bottom-chart { border-left: 1px solid var(--line); }
+.bottom-head { display: flex; align-items: center; gap: 10px; height: 24px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--panel-2); flex-shrink: 0; }
+.bottom-count { font-family: var(--mono); font-size: 10.5px; color: var(--bad); border: 1px solid var(--bad); padding: 0 4px; line-height: 14px; }
+.bottom-note { margin-left: auto; font-size: 10.5px; }
+.chart-wrap { padding: 6px 12px 4px; flex: 1; min-height: 0; }
+
+/* ---------- Problems (bottom dock) ---------- */
+
+.problems { list-style: none; margin: 0; padding: 8px 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 8px; overflow-y: auto; min-height: 0; }
+.problems > li { min-width: 0; }
+.problems-empty { margin: 0; padding: 12px; color: var(--ok); font-size: 12px; }
+.problem {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px 4px;
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--warn);
+  background: var(--warn-bg);
+  color: var(--text);
+  text-align: left;
   cursor: pointer;
+  min-width: 0;
+  overflow: hidden;
+  animation: dock-in 180ms var(--ease) both;
+  transition: background var(--t) var(--ease), border-color var(--t) var(--ease);
 }
-.tabs button:hover { color: var(--text); }
-.tabs button.is-on { background: var(--panel); color: var(--text); box-shadow: inset 0 2px 0 var(--accent); }
-.tabs-badge { padding: 0 4px; border: 1px solid var(--line-2); font-family: var(--mono); font-size: 10px; line-height: 14px; color: var(--muted); }
-.tabs-right { margin-left: auto; display: flex; align-items: center; padding: 0 10px; }
-.bottom-body { overflow-y: auto; min-height: 0; }
-.chart-wrap { padding: 6px 12px 4px; height: 100%; }
+.problem--bad { border-left-color: var(--bad); background: var(--bad-bg); }
+.problem:hover { background: var(--panel-3); }
+.problem.is-on { border-color: var(--accent); border-left-color: var(--accent); }
+.problem-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.problem-head > .problem-pct { flex-shrink: 0; }
+.problem-name { min-width: 0; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.problem-pct { font-size: 15px; font-weight: 500; }
+.problem-meta { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.problem-spark { width: 100%; height: 34px; margin-top: 2px; display: block; }
+.problem-limit { stroke: var(--bad); stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.6; vector-effect: non-scaling-stroke; }
+.problem-before { fill: none; stroke: var(--text); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.problem-before.is-ghost { stroke: var(--dim); stroke-dasharray: 2 2; }
+.problem-after { fill: none; stroke: var(--ok); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.problem-cursor { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
 
 .advice { list-style: none; margin: 0; padding: 4px 0; }
 .advice li {
