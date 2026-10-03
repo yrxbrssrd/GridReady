@@ -9,7 +9,7 @@ export interface DcPreset {
 }
 
 export const PRESETS: DcPreset[] = [
-  { id: 'edge', label: 'Edge', capacityMw: 20, profile: 'cloud', note: '20 MW · 11kV' },
+  { id: 'edge', label: 'Edge', capacityMw: 20, profile: 'cloud', note: '20 MW' },
   { id: 'cloud', label: 'Cloud', capacityMw: 120, profile: 'cloud', note: '120 MW' },
   { id: 'ai', label: 'AI campus', capacityMw: 300, profile: 'ai_training', note: '300 MW' },
 ];
