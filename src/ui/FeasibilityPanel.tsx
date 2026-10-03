@@ -202,9 +202,9 @@ function ReportBody({
                 <div className="gr-rec__main">
                   <div className="gr-rec__title">{r.title}</div>
                   <div className="gr-chips">
-                    {r.addedCapacityMw > 0 && <span className="gr-chip">+{fmtMw(r.addedCapacityMw)}</span>}
-                    <span className="gr-chip">{fmtHkdM(r.costHkdM)}</span>
-                    <span className="gr-chip">{fmtMonths(r.leadTimeMonths)}</span>
+                    {r.addedCapacityMw > 0 && <span className="gr-chip gr-chip--mw">+{fmtMw(r.addedCapacityMw)}</span>}
+                    <span className="gr-chip">{r.costHkdM > 0 ? fmtHkdM(r.costHkdM) : 'No capex'}</span>
+                    <span className="gr-chip">{r.leadTimeMonths > 0 ? fmtMonths(r.leadTimeMonths) : 'Immediate'}</span>
                   </div>
                 </div>
               </li>

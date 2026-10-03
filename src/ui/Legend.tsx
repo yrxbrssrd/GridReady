@@ -13,9 +13,9 @@ export function Legend({ className }: LegendProps) {
       <div className="gr-legend__title">Load vs rating</div>
       <div className="gr-legend__scale" style={{ background: gradient }} />
       <div className="gr-legend__ticks">
-        {[0, 0.6, 0.8, 1.0, 1.2].map((u) => (
+        {[0, 0.6, 0.8, 1.0].map((u) => (
           <span key={u} style={{ left: `${(u / MAX_U) * 100}%` }}>
-            {u === 1.2 ? '>100%' : `${Math.round(u * 100)}%`}
+            {Math.round(u * 100)}%
           </span>
         ))}
       </div>
