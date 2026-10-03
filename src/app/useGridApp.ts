@@ -50,7 +50,11 @@ function assess(scenario: Scenario, dcId: string): { report: FeasibilityReport; 
     .filter((v) => v.severity === 'overload' && v.elementType === 'node')
     .map((v) => v.elementId)
     .filter((id) => hkGrid.nodes.find((n) => n.id === id)?.voltageKv === 132);
-  const transfers = overloadedPrimaries.flatMap((id) => transferRecommendations(districtModel, hkGrid, sim, id));
+  // Only offer transfers that move a meaningful share of the shortfall.
+  const shortfall = Math.max(0, (scenario.dataCenters.find((d) => d.id === dcId)?.capacityMw ?? 0) - report.hostingCapacityMw);
+  const transfers = overloadedPrimaries
+    .flatMap((id) => transferRecommendations(districtModel, hkGrid, sim, id))
+    .filter((t) => t.addedCapacityMw >= Math.max(10, 0.15 * shortfall));
   if (transfers.length === 0) return { report, transfers };
   const relieved = applyTransfers(hkGrid, districtModel, transfers);
   const remaining = assessDataCenter(relieved.grid, scenario, dcId);

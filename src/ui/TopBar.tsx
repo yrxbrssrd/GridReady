@@ -13,15 +13,9 @@ export function TopBar({ title, subtitle, right, className }: TopBarProps) {
   return (
     <header className={`gr-topbar ${className ?? ''}`}>
       <div className="gr-topbar__brand">
-        <svg className="gr-topbar__logo" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-          <rect x="0.5" y="0.5" width="25" height="25" rx="7.5" fill="url(#gr-logo-grad)" />
-          <path d="M14.2 5L7.5 14.2h4.6L11 21l7.5-9.6h-4.7L14.2 5z" fill="#0b0f14" />
-          <defs>
-            <linearGradient id="gr-logo-grad" x1="0" y1="0" x2="26" y2="26">
-              <stop offset="0%" stopColor="#4da3ff" />
-              <stop offset="100%" stopColor="#2ecc71" />
-            </linearGradient>
-          </defs>
+        <svg className="gr-topbar__logo" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <rect width="16" height="16" fill="#4c9eff" />
+          <path d="M9 2.5L4.5 9h3L7 13.5 11.5 7h-3L9 2.5z" fill="#0d0f12" />
         </svg>
         <span className="gr-topbar__title">{title}</span>
         {subtitle && <span className="gr-topbar__subtitle">{subtitle}</span>}
