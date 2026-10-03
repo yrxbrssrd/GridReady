@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const port = Number(process.env.PORT ?? 8080);
+// Behind nginx the /hackathon-oct-3/ prefix is already stripped. Locally, BASE_PATH lets the same build run as-is.
+const base = (process.env.BASE_PATH ?? '/').replace(/\/?$/, '/');
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -15,6 +17,9 @@ const types = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.geojson': 'application/geo+json',
+  '.mjs': 'text/javascript',
+  '.woff2': 'font/woff2',
+  '.webp': 'image/webp',
 };
 
 // Optional handlers live in server/api/<name>.mjs and are loaded on first use.
@@ -56,5 +61,8 @@ async function serveStatic(req, res) {
   }
 }
 
-createServer((req, res) => (req.url.startsWith('/api/') ? handleApi(req, res) : serveStatic(req, res)))
+createServer((req, res) => {
+  if (base !== '/' && req.url.startsWith(base)) req.url = req.url.slice(base.length - 1);
+  return req.url.startsWith('/api/') ? handleApi(req, res) : serveStatic(req, res);
+})
   .listen(port, () => console.log(`Listening on http://localhost:${port}`));

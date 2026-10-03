@@ -1,0 +1,20 @@
+# Add this service to the compose file that runs nginx on the VPS (/srv/kuular.site/docker-compose.yml),
+# so nginx reaches it as http://gridready:8080 on the same compose network.
+# No custom image: a stock Node container runs the zero-dependency server straight from the deployed folder.
+# `node --watch` restarts it when CI rsyncs new server code; the built app (dist/) is read from disk per request.
+services:
+  gridready:
+    image: node:24-alpine
+    container_name: gridready
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "--watch", "server/index.mjs"]
+    environment:
+      PORT: "8080"
+      TRUST_PROXY: "1"
+    # Optional. Holds ANTHROPIC_API_KEY (and ASSIST_MODEL). Lives only on the VPS, chmod 600, never in Git.
+    env_file:
+      - path: /srv/gridready/gridready.env
+        required: false
+    volumes:
+      - /srv/gridready/app:/app:ro

@@ -4,6 +4,8 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Deployment: `.gitlab-ci.yml` (test, build, deploy on `main`), `infra/` compose and nginx snippets, `docs/DEPLOY.md`. App supports `BASE_PATH`; assistant API URL follows it. Server strips `BASE_PATH` locally and trusts `X-Forwarded-For` only with `TRUST_PROXY=1` (orchestrator edit to `server/api/assist.mjs`).
+
 - Merge T-11 (GPT): the deterministic assistant `advise()` replaces the interim bullets in the inspector. An optional `/api/assist` AI rewrite, server-side key only, validated so every number is kept, is applied when it validates and is labelled "rewritten by AI, numbers checked".
 - Context grids: Shenzhen and HK Electric drawn in grey, not simulated. 400kV routes now reach their substation nodes.
 
