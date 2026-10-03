@@ -25,20 +25,19 @@ export function nearestSubstation(
   return best;
 }
 
-/** Drawn when there is no step data (StepResult is null). */
-export const NEUTRAL_COLOR = '#5b7a99';
+/** Drawn when there is no step data (StepResult is null). `--muted` in memory/design.md. */
+export const NEUTRAL_COLOR = '#8a929b';
 
 /**
- * Utilization colour ramp, linear in RGB between stops (the same as MapLibre's `interpolate`).
- * Green up to 0.6, yellow-green to amber at 0.8 (WARNING_UTILIZATION), red from 1.0 (OVERLOAD_UTILIZATION).
+ * Utilization colour scale from memory/design.md (map and UI share it), linear in RGB between stops,
+ * the same as MapLibre's `interpolate`. Amber at 0.8 (WARNING_UTILIZATION), red at 1.0 (OVERLOAD_UTILIZATION).
  */
 export const UTILIZATION_COLOR_STOPS: ReadonlyArray<readonly [number, string]> = [
-  [0, '#2ecc71'],
-  [0.6, '#2ecc71'],
-  [0.7, '#b5d334'],
-  [0.8, '#f5a623'],
-  [0.92, '#ff7a3d'],
-  [1.0, '#ff3b4a'],
+  [0, '#3fb950'],
+  [0.6, '#9bc53d'],
+  [0.8, '#d29922'],
+  [1.0, '#f85149'],
+  [1.2, '#b62324'],
 ];
 
 function hexToRgb(hex: string): [number, number, number] {

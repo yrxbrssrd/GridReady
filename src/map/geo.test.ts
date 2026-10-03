@@ -61,12 +61,13 @@ describe('utilizationColor', () => {
   });
 
   it('is green when lightly loaded and red when overloaded', () => {
-    expect(utilizationColor(0.3)).toBe('#2ecc71');
+    expect(utilizationColor(0.3)).toMatch(/^#[0-9a-f]{6}$/);
+    expect(utilizationColor(0)).toBe('#3fb950');
     expect(utilizationColor(1.5)).toBe(UTILIZATION_COLOR_STOPS[UTILIZATION_COLOR_STOPS.length - 1][1]);
   });
 
   it('clamps below zero and handles NaN', () => {
-    expect(utilizationColor(-1)).toBe('#2ecc71');
+    expect(utilizationColor(-1)).toBe('#3fb950');
     expect(utilizationColor(Number.NaN)).toBe(NEUTRAL_COLOR);
   });
 
@@ -74,6 +75,7 @@ describe('utilizationColor', () => {
     const c = utilizationColor(0.75);
     expect(c).toMatch(/^#[0-9a-f]{6}$/);
     expect(c).not.toBe(utilizationColor(0.7));
+    expect(utilizationColor(1.1)).not.toBe(utilizationColor(1.0));
     expect(c).not.toBe(utilizationColor(0.8));
   });
 });
