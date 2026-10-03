@@ -16,6 +16,10 @@ export interface FeasibilityPanelProps {
   onUseAlternative(nodeId: string): void;
   onChangeDataCenter(patch: Partial<Pick<DataCenter, 'capacityMw' | 'profile' | 'name'>>): void;
   onRemove(): void;
+  /** Show the "What breaks" list here (the app may show it elsewhere). Default true. */
+  showViolations?: boolean;
+  /** Rendered between the hosting capacity and the fixes, e.g. assistant advice. */
+  advice?: ReactNode;
   className?: string;
 }
 
@@ -51,10 +55,10 @@ export function FeasibilityPanel(props: FeasibilityPanelProps) {
   return (
     <aside className={`gr-panel ${className ?? ''}`} aria-label="Feasibility">
       <header className="gr-panel__header">
-        <div className="gr-panel__eyebrow">Data centre</div>
+        <div className="gr-panel__eyebrow">Data center</div>
         <div className="gr-panel__title-row">
           <NameInput value={dataCenter.name} onCommit={(name) => props.onChangeDataCenter({ name })} />
-          <button type="button" className="gr-icon-btn" onClick={props.onRemove} title="Remove data centre" aria-label="Remove data centre">
+          <button type="button" className="gr-icon-btn" onClick={props.onRemove} title="Remove data center" aria-label="Remove data center">
             <IconTrash />
           </button>
         </div>
@@ -99,6 +103,8 @@ function ReportBody({
   onResetFixes,
   onSelectElement,
   onUseAlternative,
+  showViolations = true,
+  advice,
 }: FeasibilityPanelProps & { report: FeasibilityReport }) {
   const verdict = VERDICTS[report.verdict];
   const recs = report.recommendations;
@@ -160,6 +166,7 @@ function ReportBody({
         </div>
       </section>
 
+      {showViolations && (
       <section className="gr-section">
         <h3 className="gr-h3">
           What breaks
@@ -190,6 +197,9 @@ function ReportBody({
           </ul>
         )}
       </section>
+      )}
+
+      {advice}
 
       {recs.length > 0 && (
         <section className="gr-section">
@@ -279,7 +289,7 @@ function NameInput({ value, onCommit }: { value: string; onCommit(name: string):
     <input
       className="gr-panel__name"
       value={draft}
-      aria-label="Data centre name"
+      aria-label="Data center name"
       spellCheck={false}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
@@ -329,7 +339,7 @@ function MwControl({ value, onChange }: { value: number; onChange(mw: number): v
         max={MW_MAX}
         step={MW_STEP}
         value={value}
-        aria-label="Data centre size in MW"
+        aria-label="Data center size in MW"
         style={{ '--fill': `${pct}%` } as CSSProperties}
         onChange={(e) => onChange(Number(e.target.value))}
       />

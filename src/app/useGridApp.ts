@@ -68,6 +68,14 @@ function assess(scenario: Scenario, dcId: string): { report: FeasibilityReport; 
   };
 }
 
+/** Smallest unused number for a default "Data center N" name. */
+function nextNumber(list: DataCenter[]): number {
+  const used = new Set(list.map((d) => Number(/^Data center (\d+)$/.exec(d.name)?.[1])));
+  let n = 1;
+  while (used.has(n)) n++;
+  return n;
+}
+
 export function useGridApp() {
   const [dayType, setDayType] = useState<DayType>('summer_peak');
   const [demandScale, setDemandScale] = useState(1);
@@ -149,7 +157,7 @@ export function useGridApp() {
     const id = `dc_${Date.now().toString(36)}`;
     setDataCenters((list) => [
       ...list,
-      { id, name: name ?? `AI campus ${list.length + 1}`, lngLat, capacityMw, profile, ...connectionFor(lngLat, capacityMw) },
+      { id, name: name ?? `Data center ${nextNumber(list)}`, lngLat, capacityMw, profile, ...connectionFor(lngLat, capacityMw) },
     ]);
     setActiveDcId(id);
     setFixesApplied(false);
