@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14171b" />
+    <title>How it works · GridReady</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script type="module" src="/src/pages/page.ts"></script>
+  </head>
+  <body>
+    <header class="page-top">
+      <a class="page-brand" href="../"><i></i>GridReady</a>
+      <nav class="page-nav">
+        <a href="./" aria-current="page">How it works</a>
+        <a href="../data/">Data</a>
+        <a href="../about/">About</a>
+        <a class="page-cta" href="../">Open the planner</a>
+      </nav>
+    </header>
+    <article>
+      <div class="kicker">Method</div>
+      <h1>How GridReady estimates whether the grid can carry a data center</h1>
+      <p class="lede">A plain-language walk through the model behind the planner: what it simulates, how it decides what breaks, how it proposes fixes, and how it puts a price on running equipment over its limits.</p>
+
+      <div class="flow">
+        <div><b>1 · Place</b><span>Drop a data center of a given size and load shape.</span></div>
+        <div><b>2 · Simulate</b><span>Power flow on CLP's grid for 48 half-hours of a day.</span></div>
+        <div><b>3 · Assess</b><span>Find overloads, spare capacity, and their cost.</span></div>
+        <div><b>4 · Fix</b><span>Cheapest checked fixes, with cost and lead time.</span></div>
+      </div>
+
+      <div class="toc">
+        <strong>On this page</strong>
+        <ol>
+          <li><a href="#model">The grid model</a></li>
+          <li><a href="#day">Simulating a day</a></li>
+          <li><a href="#verdict">Verdict and spare capacity</a></li>
+          <li><a href="#fixes">Proposed fixes</a></li>
+          <li><a href="#costs">The cost of running over rating</a></li>
+          <li><a href="#n1">Single-failure check (N-1)</a></li>
+          <li><a href="#ai">The assistant</a></li>
+          <li><a href="#limits">What the model does not do</a></li>
+        </ol>
+      </div>
+
+      <h2 id="model"><span class="n">01</span>The grid model</h2>
+      <p>GridReady models CLP's network in Kowloon, the New Territories and Lantau at three levels:</p>
+      <ul>
+        <li><strong>400kV backbone:</strong> power stations (Castle Peak, Black Point, Penny's Bay), the Daya Bay nuclear link, the cross-border ties, and the 400kV substations. Routes and sites come from OpenStreetMap, where the overhead lines are mapped.</li>
+        <li><strong>132kV primary substations:</strong> 76 district substations that step power down for each neighbourhood. About 40 are researched real sites. The rest are placed on real OpenStreetMap substation sites with an estimated role.</li>
+        <li><strong>11kV local network:</strong> about 400 real local substation sites, each fed from its nearest primary substation. This is the level where small data centers (30 MW or less) connect.</li>
+      </ul>
+      <p>The model holds 90 nodes and 151 lines in total. Peak demand is CLP's recorded local maximum of <span class="mono">7,477 MW</span>, spread across districts by population and land use.</p>
+      <div class="note">CLP publishes its overhead lines, sites and totals, but not its underground cables, equipment ratings or live loads. Those are <strong>estimates</strong>, marked as such everywhere in the tool. The engine takes CLP's real network data in the same format, so a pilot would replace every estimate with fact.</div>
+      <p>Hong Kong Island and Lamma are supplied by HK Electric, and Shenzhen by China Southern Grid. They're drawn in grey for context and never simulated.</p>
+
+      <h2 id="day"><span class="n">02</span>Simulating a day</h2>
+      <p>Electricity use changes through the day. Offices peak in the afternoon and homes in the evening. GridReady simulates <strong>48 half-hour steps</strong> on the chosen day type: hot summer weekday, typical, or winter.</p>
+      <div class="formula">demand(substation, t) = peak demand × daily profile(t) × day factor × demand scale
+                        + data centers connected there × their load profile(t)</div>
+      <p>For each half-hour it solves a <strong>DC power flow</strong>, the standard screening method used in transmission planning. Power stations share the demand in proportion to their size, and the flow on every line follows from the network's physics, not from guesswork. A full day solves in a few milliseconds, in a background thread, so the map responds while you drag the size slider.</p>
+      <p>Data centers have three load shapes: <em>flat</em>, <em>AI training</em> (near full load around the clock) and <em>cloud</em> (follows business hours).</p>
+
+      <h2 id="verdict"><span class="n">03</span>Verdict and spare capacity</h2>
+      <p>Every substation and line has a rating. <strong>Utilization</strong> is load divided by rating. On the map, equipment stays grey while it's healthy. It turns amber at 80% and red above 100%.</p>
+      <ul>
+        <li><strong>Hosting capacity</strong> is the largest data center that fits at a substation without pushing anything over its rating at any time of day. It's found by repeating the full simulation with bigger and bigger loads (bisection to 5 MW).</li>
+        <li><strong>Feasible</strong> means nothing new goes over rating. <strong>Feasible with upgrades</strong> means the proposed fixes clear every overload. <strong>Not feasible</strong> means even the fixes can't make it work, or demand would go unserved.</li>
+      </ul>
+
+      <h2 id="fixes"><span class="n">04</span>Proposed fixes</h2>
+      <p>GridReady proposes the kind of fixes a utility actually uses, cheapest first, and re-runs the full day to check they work together:</p>
+      <table>
+        <thead><tr><th>Fix</th><th>What it means</th><th>Indicative cost</th><th>Lead time</th></tr></thead>
+        <tbody>
+          <tr><td>Transfer load</td><td>Re-feed nearby local substations from a neighbouring primary with spare room</td><td class="num">HK$6M per km</td><td class="num">6 months</td></tr>
+          <tr><td>Upgrade substation</td><td>Add transformer units (60 MW at 132kV, 240 MW at 400kV)</td><td class="num">HK$45M / HK$180M per unit</td><td class="num">30 months</td></tr>
+          <tr><td>Reinforce line</td><td>Add a parallel circuit</td><td class="num">HK$35M / HK$90M per km</td><td class="num">24 / 42 months</td></tr>
+          <tr><td>Phase the load</td><td>Energise what fits now, the rest after upgrades</td><td class="num">none</td><td class="num">immediate</td></tr>
+          <tr><td>Battery on site</td><td>Cover short peaks (alternative, not counted as a fix)</td><td class="num">HK$3M per MWh</td><td class="num">12 months</td></tr>
+          <tr><td>Connect elsewhere</td><td>A nearby substation that can host the full load</td><td class="num">cable cost</td><td class="num">varies</td></tr>
+        </tbody>
+      </table>
+      <p>When you press <strong>Apply fixes</strong>, the changed equipment <span style="color:#3d9bff">glows blue</span> on the map, so it's clear what GridReady proposed. The Before / After toggle compares the two grids.</p>
+      <div class="note">All costs are indicative engineering estimates, not CLP quotations.</div>
+
+      <h2 id="costs"><span class="n">05</span>The cost of running over rating</h2>
+      <p>If a data center were connected without fixes, overloaded equipment costs money in two ways. GridReady estimates both per day and keeps them apart: one is CLP's own cost, the other is borne by customers.</p>
+
+      <h3>Equipment wear (CLP's cost)</h3>
+      <p>A transformer's life is set by the heat in its insulation. The IEEE C57.91 loading guide gives the hottest-spot temperature from the load, and how much faster the insulation ages above its 110°C design point:</p>
+      <div class="formula">top-oil rise   = 55 K × ((K² × 5 + 1) / 6)^0.9          K = load ÷ rating
+hot spot  θH   = ambient + top-oil rise + 25 K × K^1.6     ambient 32°C on a summer day
+aging factor   = exp(15000/383 − 15000/(θH + 273))        1.0 at 110°C, doubles about every 6°C
+extra wear     = Σ max(0, aging factor − 1) × 0.5 h       over the 48 half-hours
+cost           = extra wear ÷ 180,000 h normal life × replacement cost</div>
+      <p>Replacement cost uses recent transformer prices (about US$30,000–35,000 per MVA, 2026), ×1.5 for installation. The hot spot is capped at 180°C, where insulation fails outright; in practice protection trips first.</p>
+
+      <h3>Outage risk (customers' cost)</h3>
+      <p>Above its rating, equipment may trip and cut supply. Above the short-term emergency limit (120%), that becomes likely. GridReady uses a simple trip hazard:</p>
+      <div class="formula">hazard per hour = 0                                   at or below 100%
+                = 1% × (load − 100%) / 20%           between 100% and 120%
+                = min(50%, 1% + 0.5 × (load − 120%))  above 120%   (assumption)
+
+trip probability   = 1 − Π (1 − hazard)^0.5 over the day
+energy not served  = trip probability × peak load × 1.5 h restoration
+customer cost      = energy not served × HK$100 per kWh   (value of lost load)
+CLP lost sales     = energy not served × HK$1.406 per kWh (2026 average tariff)</div>
+      <p><strong>Worked example:</strong> a 120 MW substation at 130% for 6 hours on a 32°C day reaches a 153°C hot spot. It ages 302 extra hours (about HK$87k of wear) and has a 31% chance of tripping, an expected 73 MWh not served: about <strong>HK$7.3M</strong> in customer outage cost and HK$0.1M in lost sales.</p>
+      <div class="note">The trip hazard curve and the value of lost load are assumptions; no published Hong Kong figure exists. The hazard is calibrated to European estimates and a Hong Kong household survey (HK$350 for a one-hour outage). CLP's Scheme of Control also penalises poor reliability each year, which isn't counted here. Sources are on the <a href="../data/">Data</a> page.</div>
+
+      <h2 id="n1"><span class="n">06</span>Single-failure check (N-1)</h2>
+      <p>Utilities plan for any single line or substation failing without customers losing supply. The engine can remove each element in turn, re-run the day, and report which single failures would overload others or cut supply. It's a standard N-1 security check.</p>
+
+      <h2 id="ai"><span class="n">07</span>The assistant</h2>
+      <p>The inspector's advice bullets are generated <strong>by rules from the simulation results</strong>, so every number is traceable and nothing is invented. The <strong>Brief me</strong> button asks Claude, Anthropic's AI model, to turn the same facts into a short plain-language briefing for a non-technical reader. Any briefing that changes a number is rejected and replaced by the rule-based text. The API key stays on the server.</p>
+
+      <h2 id="limits"><span class="n">08</span>What the model does not do</h2>
+      <ul>
+        <li>It's a planning screen, not a connection approval. CLP's own studies (AC power flow, voltage, protection, short-circuit) decide the real answer.</li>
+        <li>Underground cables, ratings and demand per substation are estimated from public data.</li>
+        <li>Costs are indicative and exclude land, permits and network-wide reinforcement.</li>
+      </ul>
+      <p class="foot">GridReady, built at the HK AI Summit hackathon (BUILD ACROSS), October 2026. Map data © OpenStreetMap contributors.</p>
+    </article>
+  </body>
+</html>

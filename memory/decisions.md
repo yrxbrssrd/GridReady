@@ -59,3 +59,12 @@ Orchestrator only (propose new decisions in `notes/<agent>-notes.md` or a handof
   - Snippets in `infra/`, steps in `docs/DEPLOY.md`.
 - Why: least effort and clean. No codebase merge with the Astro site, which is a different stack and is rsynced with `--delete`, so a subfolder there would be wiped. No custom image to build, and the same deploy key and pattern as the site.
 - Secrets: GitLab CI/CD variables, Protected and Masked, with public pipelines turned off (the project is public). The optional `ANTHROPIC_API_KEY` lives only in `/srv/gridready/gridready.env` on the VPS. The VPS is in Moscow, where the Anthropic API is likely unavailable, so the assistant falls back to rules.
+
+### D-13 2026-10-03 Guided, map-first interface (ISA-101 and NN/g)
+- What:
+  - Satellite basemap by default. Grey for healthy equipment; colour only for abnormal.
+  - A Place → Review → Fix stepper in the header, and a verdict headline sentence.
+  - An empty-state card with one example action, and drag-and-drop data-center tiles in the map's corner (tap-to-place on touch).
+  - Map options and legend collapsed by default. A larger left-panel type size. Header links to /method, /data and /about sub-pages.
+  - Proposed fixes, once applied, glow blue on the map and in the panels, so viewers know GridReady proposed them.
+- Why: the owner found the dock UI "like an airplane board". Research is in `memory/research/ui-clarity.md`.

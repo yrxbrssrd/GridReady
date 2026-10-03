@@ -1,7 +1,8 @@
 import { memo } from 'react';
 import type { GridModel, SimulationResult, Violation } from '../types/grid';
 import { OVERLOAD_UTILIZATION, STEPS_PER_DAY } from '../types/grid';
-import { elementName, fmtPct, fmtWindow, utilColor } from '../ui';
+import { elementName, fmtHkdM, fmtPct, fmtWindow, utilColor } from '../ui';
+import type { OverloadCost } from '../costs/overload';
 
 export interface Problem {
   id: string;
@@ -33,6 +34,8 @@ interface ProblemsProps {
   onSelect(id: string, kind: 'node' | 'line'): void;
   onHover(id: string | null): void;
   emptyText: string;
+  /** Daily cost of running each element over its rating, by element id (only those over rating). */
+  costs?: Map<string, OverloadCost>;
 }
 
 const W = 160;
@@ -52,7 +55,7 @@ function path(sim: SimulationResult, id: string, kind: 'node' | 'line'): string 
 }
 
 /** One card per problem element: name, peak, window, and its load across the day. */
-export const Problems = memo(function Problems({ grid, problems, before, after, step, selectedId, onSelect, onHover, emptyText }: ProblemsProps) {
+export const Problems = memo(function Problems({ grid, problems, before, after, step, selectedId, onSelect, onHover, emptyText, costs }: ProblemsProps) {
   if (problems.length === 0) return <p className="problems-empty">{emptyText}</p>;
   const limitY = H - (OVERLOAD_UTILIZATION / MAX_U) * H;
   const cursorX = (step / (STEPS_PER_DAY - 1)) * W;
@@ -85,6 +88,7 @@ export const Problems = memo(function Problems({ grid, problems, before, after, 
                   </span>
                 )}
               </span>
+              {costs?.get(p.id) && !resolved && <CostLine cost={costs.get(p.id)!} />}
               <svg className="problem-spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
                 <line x1="0" x2={W} y1={limitY} y2={limitY} className="problem-limit" />
                 <path d={path(before, p.id, p.kind)} className={after ? 'problem-before is-ghost' : 'problem-before'} />
@@ -98,3 +102,18 @@ export const Problems = memo(function Problems({ grid, problems, before, after, 
     </ul>
   );
 });
+
+const hkd = (v: number) => (v >= 1e5 ? fmtHkdM(v / 1e6) : `HK$${Math.round(v / 1000)}k`);
+
+/** Cost of running this element as is, for one day. */
+function CostLine({ cost }: { cost: OverloadCost }) {
+  if (cost.clpHkd <= 0 && cost.customerRiskHkd <= 0) return null;
+  return (
+    <span className="problem-cost mono" title={`Trip risk ${Math.round(cost.tripProbability * 100)}% today. Estimate; see How it works.`}>
+      <span>CLP {hkd(cost.clpHkd)}</span>
+      <span className="dim">·</span>
+      <span>outage risk {hkd(cost.customerRiskHkd)}</span>
+      <span className="dim">/day</span>
+    </span>
+  );
+}
