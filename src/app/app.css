@@ -236,7 +236,8 @@
 /* ---------- Applied fixes ---------- */
 
 .fix-result { border-left: 3px solid var(--warn); background: var(--warn-bg); animation: fix-in 420ms var(--ease) both; }
-.fix-result.is-clear { border-left-color: #2dd4bf; background: rgba(45, 212, 191, 0.08); }
+.fix-result.is-clear { border-left-color: var(--fix); background: rgba(61, 155, 255, 0.10); }
+.fix-result { box-shadow: 0 0 18px rgba(61, 155, 255, 0.25); }
 .fix-result-row { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 0; font-size: 12px; }
 .fix-result-after { font-size: 15px; font-weight: 500; }
 .fix-result-note { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
@@ -246,10 +247,10 @@
 .viewport-compare button { height: 18px; padding: 0 8px; border: 0; background: var(--panel-2); color: var(--muted); font-size: 11px; cursor: pointer; }
 .viewport-compare button + button { border-left: 1px solid var(--line-2); }
 .viewport-compare button.is-on { background: var(--accent-bg); color: var(--text); }
-.viewport-compare button.is-on.is-after { background: rgba(45, 212, 191, 0.14); color: #2dd4bf; }
+.viewport-compare button.is-on.is-after { background: rgba(61, 155, 255, 0.16); color: var(--fix); }
 
-.problem--resolved { border-left-color: #2dd4bf; background: rgba(45, 212, 191, 0.07); animation: fix-in 420ms var(--ease) both; }
-.problem-tag { flex-shrink: 0; margin-left: auto; padding: 0 4px; border: 1px solid #2dd4bf; color: #2dd4bf; font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase; }
+.problem--resolved { border-left-color: var(--fix); background: rgba(61, 155, 255, 0.08); animation: fix-in 420ms var(--ease) both; }
+.problem-tag { flex-shrink: 0; margin-left: auto; padding: 0 4px; border: 1px solid var(--fix); color: var(--fix); font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase; }
 
 /* ---------- Phones and narrow tablets ---------- */
 /* Map on top, timeline strip, a tab bar, then one panel at a time. Docks keep their components; only placement
@@ -331,3 +332,90 @@
     grid-template-areas: 'menu menu' 'view tabs' 'view panel' 'time time';
   }
 }
+
+/* ---------- v3: guided, readable ---------- */
+
+:root { --fix: #3d9bff; --fix-glow: 0 0 14px rgba(61, 155, 255, 0.45); }
+
+/* Left panel: same width, larger type and controls for reading at a glance. */
+.app { grid-template-columns: 300px minmax(0, 1fr) 360px; }
+.app-left { font-size: 13.5px; }
+.app-left .dock-section { padding: 12px 14px 14px; }
+.app-left .dock-section-head > span:first-child { font-size: 11.5px; }
+.app-left .gr-label, .app-left .field-label { font-size: 11.5px; }
+.app-left .gr-select { height: 30px; font-size: 13px; }
+.app-left .gr-scenario__value { font-size: 13px; width: 48px; }
+.app-left .gr-scenario__field { grid-template-columns: 92px 1fr auto; }
+.app-left .field { grid-template-columns: 92px 1fr; }
+.app-left .outliner button { height: 32px; font-size: 13.5px; }
+.app-left .seg button { height: 28px; font-size: 12.5px; }
+.app-left .check { font-size: 12.5px; }
+.app-left .small { font-size: 12.5px; }
+.dock-details > summary { cursor: pointer; padding: 10px 14px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); list-style: none; }
+.dock-details > summary::-webkit-details-marker { display: none; }
+.dock-details > summary::before { content: '+ '; color: var(--dim); }
+.dock-details[open] > summary::before { content: '− '; }
+
+/* Header: stepper and page links. */
+.stepper { display: flex; gap: 0; margin: 0 12px 0 0; padding: 0; list-style: none; }
+.stepper-step { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--line-2); margin-left: -1px; background: var(--panel); color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.stepper-step:disabled { color: var(--dim); cursor: default; }
+.stepper-step.is-done { color: var(--text); }
+.stepper-step.is-current { background: var(--accent-bg); color: var(--text); border-color: var(--accent); position: relative; z-index: 1; }
+.stepper-n { display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1px solid currentColor; font-size: 10px; }
+.stepper-step.is-done .stepper-n { background: var(--text); color: var(--panel); border-color: var(--text); }
+.topnav { display: flex; gap: 2px; margin-right: 6px; }
+.topnav a { padding: 3px 8px; color: var(--muted); font-size: 12px; text-decoration: none; }
+.topnav a:hover { color: var(--text); background: var(--panel-2); }
+
+/* Verdict headline, ISA level 1. */
+.headline { padding: 12px 14px; border-bottom: 1px solid var(--line); border-left: 3px solid var(--ok); animation: dock-in 200ms var(--ease) both; }
+.headline--warn { border-left-color: var(--warn); }
+.headline--bad { border-left-color: var(--bad); }
+.headline-text { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.25; }
+.headline-sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+/* Palette: drag tiles in the map's bottom-right corner. */
+.palette { position: absolute; right: 10px; bottom: 30px; z-index: 4; width: 172px; background: rgba(20, 23, 27, 0.94); border: 1px solid var(--line-2); }
+.palette-title { padding: 5px 8px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.palette-tiles { display: grid; }
+.palette-tile { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px; padding: 7px 8px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-size: 12.5px; text-align: left; cursor: grab; transition: background var(--t) var(--ease); }
+.palette-tile:last-child { border-bottom: 0; }
+.palette-tile:hover { background: var(--panel-3); }
+.palette-tile:active { cursor: grabbing; }
+.palette-tile.is-armed { background: var(--accent-bg); box-shadow: inset 2px 0 0 var(--accent); }
+.palette-icon { width: 12px; height: 12px; background: var(--accent); border: 1px solid #0d0f12; }
+.palette-note { color: var(--muted); font-size: 11px; }
+.app-viewport.is-armed { cursor: crosshair; }
+
+/* Empty state on the map. */
+.empty-card { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 3; width: min(440px, calc(100% - 32px)); padding: 18px 20px; background: rgba(20, 23, 27, 0.95); border: 1px solid var(--line-2); animation: dock-in 300ms var(--ease) both; }
+.empty-card h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+.empty-card p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.empty-cta { width: 100%; height: 34px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.empty-cta:hover { background: #3b8de8; }
+
+/* Expanded docks: readable at full size. */
+.dock--expanded { font-size: 15px; }
+.dock--expanded .dock-body { padding-top: 12px; padding-bottom: 24px; }
+.dock--expanded .problem-name { font-size: 15px; }
+.dock--expanded .problem-pct { font-size: 20px; }
+.dock--expanded .problem-meta { font-size: 13px; }
+.dock--expanded .gr-panel, .dock--expanded .gr-card, .dock--expanded .site-card { font-size: 14px; max-width: 760px; margin: 0 auto; }
+.dock--expanded .headline { max-width: 760px; margin: 0 auto; }
+.dock--expanded .headline-text { font-size: 26px; }
+.dock--expanded .gr-rec__title { font-size: 14px; }
+.dock--expanded .advice li { font-size: 15px; }
+.dock--expanded .gr-chart__legend, .dock--expanded .gr-chart__ylabel, .dock--expanded .gr-chart__xlabel { font-size: 13px; }
+.dock--expanded .app-left, .dock--expanded .dock-section { font-size: 15px; }
+
+@media (max-width: 820px), (max-height: 500px) and (max-width: 1000px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .stepper, .topnav { display: none; }
+  .palette { right: 6px; bottom: 26px; width: 150px; }
+  .palette-tile { padding: 9px 8px; }
+  .empty-card { top: 38%; padding: 14px; }
+  .empty-card h2 { font-size: 16px; }
+}
+/* The headline above states the verdict; the panel's own verdict box would repeat it. */
+.app-right .gr-verdict { display: none; }
