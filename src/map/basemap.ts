@@ -15,7 +15,8 @@ export const CARTO_GLYPHS = 'https://tiles.basemaps.cartocdn.com/fonts/{fontstac
 
 const STYLE_URL: Record<Exclude<Basemap, 'satellite'>, string> = {
   dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-  streets: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
+  // Dark streets: the same Dark Matter vector tiles, tuned so roads and street names read clearly.
+  streets: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
 };
 
 const SATELLITE_STYLE: StyleSpecification = {
@@ -142,6 +143,30 @@ const DARK_TUNING: Record<string, Record<string, string>> = {
   roadname_minor: { 'text-color': '#5f6770' },
 };
 
+/** Dark streets: Dark Matter with roads, buildings and street names lifted for street-level reading. */
+const STREETS_TUNING: Record<string, Record<string, string>> = {
+  ...DARK_TUNING,
+  building: { 'fill-color': '#22262c' },
+  road_mot_fill_noramp: { 'line-color': '#6b6250' },
+  road_mot_fill_ramp: { 'line-color': '#6b6250' },
+  road_trunk_fill_noramp: { 'line-color': '#5e584b' },
+  road_trunk_fill_ramp: { 'line-color': '#5e584b' },
+  road_pri_fill_noramp: { 'line-color': '#4d525a' },
+  road_pri_fill_ramp: { 'line-color': '#4d525a' },
+  road_sec_fill_noramp: { 'line-color': '#41464d' },
+  road_minor_fill: { 'line-color': '#363a40' },
+  bridge_mot_fill: { 'line-color': '#6b6250' },
+  bridge_trunk_fill: { 'line-color': '#5e584b' },
+  bridge_pri_fill: { 'line-color': '#4d525a' },
+  rail: { 'line-color': '#44494f' },
+  place_suburbs: { 'text-color': '#7d858e' },
+  place_villages: { 'text-color': '#6f777f' },
+  roadname_major: { 'text-color': '#9aa2ab' },
+  roadname_pri: { 'text-color': '#8a929b' },
+  roadname_sec: { 'text-color': '#7d858e' },
+  roadname_minor: { 'text-color': '#6f777f' },
+};
+
 export interface AddedBasemap {
   /** Layer ids, bottom to top. */
   layers: string[];
@@ -162,7 +187,7 @@ export function addBasemap(map: MlMap, basemap: Basemap, style: StyleSpecificati
   const firstOf = (symbol: boolean) => below?.layers.find((id) => map.getLayer(id) && (map.getLayer(id)!.type === 'symbol') === symbol);
   const baseBefore = firstOf(false) ?? ANCHOR_BASE;
   const labelBefore = firstOf(true) ?? ANCHOR_LABELS;
-  const tuning = basemap === 'dark' ? DARK_TUNING : {};
+  const tuning = basemap === 'dark' ? DARK_TUNING : basemap === 'streets' ? STREETS_TUNING : {};
   const layers: string[] = [];
   for (const src of style.layers) {
     const layer = { ...src, id: prefix + src.id } as Record<string, unknown> & { id: string; type: string };
@@ -287,9 +312,8 @@ export function addDistricts(map: MlMap): void {
 export function styleDistricts(map: MlMap, basemap: Basemap | 'fallback', water: string | undefined): void {
   if (!map.getLayer(DISTRICT_LINE)) return;
   map.moveLayer(DISTRICT_LINE, water && map.getLayer(water) ? water : ANCHOR_BASE);
-  const light = basemap === 'streets';
   const satellite = basemap === 'satellite';
-  map.setPaintProperty(DISTRICT_LINE, 'line-color', light ? 'rgba(60,70,85,0.45)' : satellite ? 'rgba(214,219,225,0.35)' : '#3a4048');
-  map.setPaintProperty(DISTRICT_LABEL, 'text-color', light ? '#5f6770' : satellite ? '#c3c9d0' : '#5f6770');
-  map.setPaintProperty(DISTRICT_LABEL, 'text-halo-color', light ? 'rgba(255,255,255,0.85)' : '#0d0f12');
+  map.setPaintProperty(DISTRICT_LINE, 'line-color', satellite ? 'rgba(214,219,225,0.35)' : '#3a4048');
+  map.setPaintProperty(DISTRICT_LABEL, 'text-color', satellite ? '#c3c9d0' : '#5f6770');
+  map.setPaintProperty(DISTRICT_LABEL, 'text-halo-color', '#0d0f12');
 }

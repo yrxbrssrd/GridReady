@@ -209,13 +209,14 @@ function ReportBody({
           </h3>
           <ul className="gr-list">
             {recs.map((r, i) => (
-              <li key={r.id} className="gr-rec" style={{ animationDelay: `${i * 50}ms` }}>
+              <li key={r.id} className={`gr-rec ${fixesApplied && FIX_KINDS.has(r.kind) ? 'is-applied' : ''}`} style={{ animationDelay: `${i * 50}ms` }}>
                 <span className="gr-rec__icon">
                   <KindIcon kind={r.kind} size={18} />
                 </span>
                 <div className="gr-rec__main">
                   <div className="gr-rec__title">{r.title}</div>
                   <div className="gr-chips">
+                    {fixesApplied && FIX_KINDS.has(r.kind) && <span className="gr-chip gr-chip--applied">Applied</span>}
                     {r.addedCapacityMw > 0 && <span className="gr-chip gr-chip--mw">+{fmtMw(r.addedCapacityMw)}</span>}
                     <span className="gr-chip">{r.costHkdM > 0 ? fmtHkdM(r.costHkdM) : 'No capex'}</span>
                     <span className="gr-chip">{r.leadTimeMonths > 0 ? fmtMonths(r.leadTimeMonths) : 'Immediate'}</span>

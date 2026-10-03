@@ -60,7 +60,8 @@ export const Problems = memo(function Problems({ grid, problems, before, after, 
     <ul className="problems">
       {problems.map((p) => {
         const fixed = after ? Math.max(...after.steps.map((s) => (p.kind === 'node' ? s.nodes[p.id]?.utilization : s.lines[p.id]?.utilization) ?? 0)) : null;
-        const tone = p.severity === 'overload' ? 'bad' : 'warn';
+        const resolved = p.severity === 'overload' && fixed !== null && fixed <= OVERLOAD_UTILIZATION;
+        const tone = resolved ? 'resolved' : p.severity === 'overload' ? 'bad' : 'warn';
         return (
           <li key={p.id}>
             <button
@@ -71,6 +72,7 @@ export const Problems = memo(function Problems({ grid, problems, before, after, 
             >
               <span className="problem-head">
                 <span className="problem-name">{elementName(grid, p.id)}</span>
+                {resolved && <span className="problem-tag">Fixed</span>}
                 <span className="problem-pct mono" style={{ color: utilColor(p.peak) }}>
                   {fmtPct(p.peak)}
                 </span>

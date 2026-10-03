@@ -19,6 +19,8 @@ export const COLOR = {
   muted: '#8a929b',
   dim: '#5f6770',
   accent: '#4c9eff',
+  /** New or upgraded assets after fixes are applied. */
+  upgrade: '#2dd4bf',
   warn: '#d29922',
   bad: '#f85149',
 } as const;
@@ -51,6 +53,8 @@ export const LAYER = {
   node: 'grid-node',
   nodePlanned: 'grid-node-planned',
   nodeBlink: 'grid-node-blink',
+  lineUpgrade: 'grid-line-upgrade',
+  nodeUpgrade: 'grid-node-upgrade',
   labelMajor: 'grid-node-label-major',
   labelMinor: 'grid-node-label-minor',
 } as const;
@@ -250,6 +254,20 @@ export function gridLayers(withLabels: boolean, lightBasemap = false): LayerSpec
       },
     },
     {
+      // Applied fixes: a parallel teal line beside a reinforced circuit, like the new circuit itself.
+      id: LAYER.lineUpgrade,
+      type: 'line',
+      source: SRC_LINES,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': ['case', isState('up'), COLOR.upgrade, TRANSPARENT],
+        'line-width': lineWidth(0, 0.8, 'hi'),
+        'line-offset': lineWidth(1.5, 1, 'hi'),
+        'line-opacity': 0,
+        'line-opacity-transition': { duration: 700, delay: 0 },
+      },
+    },
+    {
       id: LAYER.lineHit,
       type: 'line',
       source: SRC_LINES,
@@ -319,6 +337,21 @@ export function gridLayers(withLabels: boolean, lightBasemap = false): LayerSpec
         'circle-stroke-color': ['case', overloaded, COLOR.bad, isState('hl'), COLOR.warn, TRANSPARENT],
         'circle-stroke-opacity': 0,
         'circle-stroke-opacity-transition': { duration: 0, delay: 0 },
+        'circle-pitch-alignment': 'viewport',
+      },
+    },
+    {
+      // Applied fixes: a teal square-ish ring around an upgraded substation.
+      id: LAYER.nodeUpgrade,
+      type: 'circle',
+      source: SRC_NODES,
+      paint: {
+        'circle-color': TRANSPARENT,
+        'circle-radius': nodeRadiusExpr(5, 1, 'hi'),
+        'circle-stroke-width': 2,
+        'circle-stroke-color': ['case', isState('up'), COLOR.upgrade, TRANSPARENT],
+        'circle-stroke-opacity': 0,
+        'circle-stroke-opacity-transition': { duration: 700, delay: 0 },
         'circle-pitch-alignment': 'viewport',
       },
     },
