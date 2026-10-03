@@ -68,3 +68,8 @@ Orchestrator only (propose new decisions in `notes/<agent>-notes.md` or a handof
   - Map options and legend collapsed by default. A larger left-panel type size. Header links to /method, /data and /about sub-pages.
   - Proposed fixes, once applied, glow blue on the map and in the panels, so viewers know GridReady proposed them.
 - Why: the owner found the dock UI "like an airplane board". Research is in `memory/research/ui-clarity.md`.
+
+### D-14 2026-10-03 Server infra as code in the website repo
+- What: nginx config, the `/hackathon-oct-3/` snippet and docker-compose (nginx, certbot, gridready) live in the website repo's `infra/`. CI validates them with `nginx -t` and applies them via a root-owned script that rolls back on failure. This repo deploys only the app.
+- Why: the owner wants every server change made from Git. "nginx belongs to the website, so its link to the hackathon does too."
+- Also: `/api/briefing` (Claude Opus 5.5 on demand, numbers checked). Overload cost estimates (IEEE C57.91 wear and VoLL outage risk). Read-only `/method`, `/data` and `/about` pages.

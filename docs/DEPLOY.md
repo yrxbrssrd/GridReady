@@ -1,5 +1,7 @@
 # Deploying to kuular.site/hackathon-oct-3
 
+> **Server config moved.** The compose service and nginx route are versioned in the website repo's `infra/` (see `infra/README.md` here). This file keeps the history of the manual setup and the app-side deploy, which is unchanged.
+
 The app runs on the kuular.site VPS as its own container behind the site's existing nginx. The personal site stays static and is untouched, apart from one nginx location block. GitLab CI deploys on every push to `main`.
 
 ```
@@ -36,6 +38,10 @@ browser → nginx (kuular.site)
    | `DEPLOY_PATH` | Variable | `/srv/gridready/app` |
 2. **Settings → Repository → Protected branches:** make sure `main` is protected, so only it receives the variables.
 3. **Settings → CI/CD → General pipelines:** untick **Public pipelines**, so job logs are visible only to members. The project is public.
+
+## AI briefing key
+
+`/api/briefing` uses `ANTHROPIC_API_KEY` from `/srv/gridready/gridready.env`, model `claude-opus-5-5` (override with `BRIEFING_MODEL`). Without a key, or if the API is unreachable from the Moscow VPS, it returns the rule-based briefing.
 
 ## Releasing
 
