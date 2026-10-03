@@ -14,6 +14,7 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 - **District layer contract:** `src/types/district.ts` (T-08). The engine ignores `transfer_load` recommendations and `DataCenter.connectSiteId`.
 - **N-1 contract:** `ContingencyEngine` in `src/types/grid.ts` (T-05).
 - **Demo tour contract:** `DemoController` and `DemoBeat` in `src/types/demo.ts` (T-07). The UI implements the controller.
+- **Demo hook:** the app implements `DemoController` and exposes it as `window.gridDemo` (`src/app/demoController.ts`). T-07's `runTour(window.gridDemo)` drives the real app.
 - **Production server:** `npm run build && npm start` serves `dist/` on `PORT` (default 8080). `/api/*` is reserved for a future backend.
 
 ## Tasks
@@ -24,8 +25,8 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 | T-02 | Interactive map, data-centre placement, day timeline | claude | `claude/map-ui` | merged (component); app wiring in T-09 |
 | T-03 | Real grid dataset (OSM 400kV + synthetic 132kV) | claude | `claude/grid-data` | merged |
 | T-04 | Feasibility panel, recommendations, before/after chart | claude | `claude/feasibility-ui` | merged (components); app wiring in T-09 |
-| T-08 | District layer: 11kV sites, capacity map, load transfers | claude | `claude/district-layer` | model merged; map layer pending T-02 |
-| T-09 | App wiring: state, layout, DemoController, district LOD | claude | `claude/app` | in-progress |
+| T-08 | District layer: 11kV sites, capacity map, load transfers | claude | `claude/district-layer` | merged |
+| T-09 | App wiring: state, layout, DemoController, district LOD | claude | `claude/app` | merged |
 | T-05 | N-1 contingency analysis | gpt | `gpt/n1-contingency` | todo (after T-01 merges) |
 | T-06 | Pitch, 90 s video script, judge Q&A | gpt | `gpt/pitch-script` | todo (no dependencies) |
 | T-07 | Scripted demo tour for recording the video | gpt | `gpt/demo-tour` | todo (after T-06) |

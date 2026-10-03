@@ -21,6 +21,10 @@ cd ../hh-gpt && git fetch origin && git switch -c gpt/demo-tour origin/dev
 - **Use only `DemoController` methods.** Don't import from `src/app`, `src/map` or `src/ui`. Claude wires the controller and a "Play demo" button (press `D`) in the UI.
 - Data-centre placement: use a Northern Metropolis location, around `[114.07, 22.50]` (San Tin / Sandy Ridge area). Look up node coordinates in `src/data/grid.ts`, and don't hardcode node ids in the tour.
 
+## Wiring (already done by Claude)
+
+The app exposes the controller as `window.gridDemo`. Your tour can be started from the console with `runTour(window.gridDemo)`. The district view appears at zoom 11.6 or more, so a `flyTo` to zoom 13 with pitch 50 shows the 3D capacity map, which is a strong shot for the video. Small data centres (30 MW or less) connect at 11kV.
+
 ## Spec
 
 - Total runtime 85 to 90 s. The beats and captions match `docs/pitch/video-90s.md`.
