@@ -3,6 +3,10 @@ import { hkGrid } from '../../data/grid';
 import type { DataCenter, GridLine, GridModel, GridNode, Scenario } from '../../types/grid';
 import { applyRecommendations, assessDataCenter, DAY_FACTOR, hostingCapacity, simulateDay } from '..';
 
+// The test runtime is Node; keep Node typings out of the browser-only project.
+type CpuTime = { user: number; system: number };
+const { cpuUsage } = (globalThis as unknown as { process: { cpuUsage(previous?: CpuTime): CpuTime } }).process;
+
 const flat = () => Array(48).fill(1) as number[];
 const base: Scenario = { dayType: 'summer_peak', demandScale: 1, dataCenters: [], outages: [] };
 const node = (id: string, kind: GridNode['kind'], capacityMw: number, peakDemandMw = 0): GridNode => ({
@@ -220,15 +224,19 @@ export function largeGrid() {
 }
 
 describe('performance', () => {
-  it('averages under 10 ms for a 120-node day and assesses in under 300 ms', () => {
+  it('keeps a 120-node day under 10 ms CPU and assessment under 300 ms CPU', () => {
     const grid = largeGrid();
     for (let i = 0; i < 5; i++) simulateDay(grid, base);
-    const start = performance.now();
+    // Other Vitest processes contend for this CPU. Preserve the compute budget
+    // without counting their scheduled time; browser wall time is measured separately.
+    const start = cpuUsage();
     for (let i = 0; i < 20; i++) simulateDay(grid, base);
-    const average = (performance.now() - start) / 20;
-    const assessStart = performance.now();
+    const simulationCpu = cpuUsage(start);
+    const average = (simulationCpu.user + simulationCpu.system) / 1000 / 20;
+    const assessStart = cpuUsage();
     assessDataCenter(grid, { ...base, dataCenters: [dc('s0', 150)] }, 'dc');
-    const assessment = performance.now() - assessStart;
+    const assessmentCpu = cpuUsage(assessStart);
+    const assessment = (assessmentCpu.user + assessmentCpu.system) / 1000;
     expect(average, `120-node mean ${average.toFixed(2)} ms`).toBeLessThan(10);
     expect(assessment, `120-node assessment ${assessment.toFixed(2)} ms`).toBeLessThan(300);
   });

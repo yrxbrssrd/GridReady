@@ -1,7 +1,7 @@
 import type { Alternative, FeasibilityReport, GridModel, LngLat, Recommendation, Scenario, SimulationResult } from '../types/grid';
 import { STEP_MINUTES } from '../types/grid';
 import { prepare } from './flow';
-import { hostingPrepared } from './hosting';
+import { createHostingSearch } from './hosting';
 import { simulateDay, simulatePrepared } from './simulation';
 import { applyRecommendations } from './recommendations';
 import { BATTERY_COST_HKD_M_PER_MWH, BATTERY_LEAD_MONTHS, CABLE_COST_HKD_M_PER_KM,
@@ -24,13 +24,14 @@ export function assessDataCenter(grid: GridModel, scenario: Scenario, dataCenter
   const caused = (result: SimulationResult) => result.violations.filter(violation =>
     violation.peakUtilization > (baseline.peakUtilization[violation.elementId] ?? 0) + 0.005);
   const violations = caused(withDc);
-  const hostingCapacityMw = hostingPrepared(grid, baselineScenario, dc.connectNodeId, dc.profile, topology, baseline);
+  const hosting = createHostingSearch(grid, topology, baseline);
+  const hostingCapacityMw = hosting(dc.connectNodeId, dc.profile);
   const alternatives: Alternative[] = [];
   grid.nodes.forEach((node, i) => {
     if (node.kind !== 'substation' || node.id === dc.connectNodeId || !topology.connected[i]) return;
     const distanceKm = distance(dc.lngLat, node.lngLat);
     if (distanceKm > 20) return;
-    const capacity = hostingPrepared(grid, baselineScenario, node.id, dc.profile, topology, baseline);
+    const capacity = hosting(node.id, dc.profile);
     if (capacity > 0) alternatives.push({ nodeId: node.id, hostingCapacityMw: capacity, distanceKm });
   });
   alternatives.sort((a, b) => b.hostingCapacityMw - a.hostingCapacityMw || a.distanceKm - b.distanceKm || a.nodeId.localeCompare(b.nodeId));
