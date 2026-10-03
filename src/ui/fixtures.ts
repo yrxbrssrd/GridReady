@@ -46,7 +46,7 @@ const eveningShape = (() => {
 const STRESSED: [string, ElementType, number, number][] = [
   ['yuen_long_400--san_tin', 'line', 1.38, 0.74],
   ['san_tin', 'node', 1.21, 0.69],
-  ['san_tin--lok_ma_chau_loop', 'line', 0.93, 0.62],
+  ['yuen_long_400--san_tin', 'line', 0.93, 0.62],
 ];
 
 function longestWindow(values: number[], threshold: number, strict: boolean): [number, number] | null {

@@ -34,6 +34,7 @@ import {
   INITIAL_BOUNDS,
   LAYER,
   LINE_HIT_LAYERS,
+  WARM_OPACITY,
   NODE_HIT_LAYERS,
   SRC_DC_LINKS,
   SRC_LINES,
@@ -65,6 +66,8 @@ export interface GridMapApi {
   getZoom(): number;
   /** Subscribe to camera zoom changes. Returns an unsubscribe function. */
   onZoom(cb: (zoom: number) => void): () => void;
+  /** Map coordinates under a point given in client (viewport) pixels, e.g. a drop position. */
+  lngLatAt(clientX: number, clientY: number): LngLat;
 }
 
 export interface ControllerCallbacks {
@@ -182,6 +185,11 @@ export class GridMapController {
       flyTo: (t, ms) => this.flyTo(t, ms),
       fitGrid: () => this.fitGrid(),
       getZoom: () => this.map.getZoom(),
+      lngLatAt: (clientX, clientY) => {
+        const rect = this.container.getBoundingClientRect();
+        const p = this.map.unproject([clientX - rect.left, clientY - rect.top]);
+        return [p.lng, p.lat];
+      },
       onZoom: (cb) => {
         const handler = () => cb(this.map.getZoom());
         this.map.on('zoomend', handler);
@@ -271,16 +279,18 @@ export class GridMapController {
   }
 
   /**
-   * Elements upgraded by applied fixes: teal parallel line / ring that fades in.
+   * Elements upgraded by applied fixes: blue parallel line / ring with a glow, fading in.
    * Fading in uses a paint transition, so there is no per-frame work.
    */
   setUpgraded(ids: string[] | undefined): void {
     this.upgraded = new Set(ids ?? []);
     if (!this.styleReady) return;
     this.applyFlags();
-    const visible = this.upgraded.size > 0 ? 1 : 0;
+    const visible = this.upgraded.size > 0 ? 1 : WARM_OPACITY;
     if (this.map.getLayer(LAYER.lineUpgrade)) this.map.setPaintProperty(LAYER.lineUpgrade, 'line-opacity', visible * 0.95);
     if (this.map.getLayer(LAYER.nodeUpgrade)) this.map.setPaintProperty(LAYER.nodeUpgrade, 'circle-stroke-opacity', visible);
+    if (this.map.getLayer(LAYER.lineUpgradeGlow)) this.map.setPaintProperty(LAYER.lineUpgradeGlow, 'line-opacity', visible * 0.55);
+    if (this.map.getLayer(LAYER.nodeUpgradeGlow)) this.map.setPaintProperty(LAYER.nodeUpgradeGlow, 'circle-opacity', visible * 0.45);
   }
 
   /** Colour tween time constant; slow it down for one-off changes such as applying fixes. */

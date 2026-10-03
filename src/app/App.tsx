@@ -11,6 +11,7 @@ import {
   Timeline,
   TopBar,
   UtilizationChart,
+  fmtHkdM,
   fmtMw,
   fmtPct,
   utilColor,
@@ -22,12 +23,28 @@ import { createDemoController } from './demoController';
 import { advise, polish, type Advice } from '../assistant';
 import { SiteCard } from './SiteCard';
 import { useGridApp } from './useGridApp';
+import { DRAG_TYPE, PRESETS, Palette, type DcPreset } from './Palette';
+import { Stepper, type Step } from './Stepper';
+import { Headline } from './Headline';
+import { BriefMe } from './BriefMe';
+import { overloadCost, type OverloadCost } from '../costs/overload';
 import './app.css';
 
+/** Must match the phone layout media query in app.css. */
+const PHONE_QUERY = '(max-width: 820px), (max-height: 500px) and (max-width: 1000px)';
+
+type MobileTab = 'scene' | 'inspector' | 'problems' | 'chart';
+const MOBILE_TABS: { id: MobileTab; label: string }[] = [
+  { id: 'inspector', label: 'Data center' },
+  { id: 'problems', label: 'Problems' },
+  { id: 'chart', label: 'Chart' },
+  { id: 'scene', label: 'Scene' },
+];
+
 const BASEMAPS: { id: Basemap; label: string }[] = [
+  { id: 'satellite', label: 'Satellite' },
   { id: 'dark', label: 'Dark' },
   { id: 'streets', label: 'Streets' },
-  { id: 'satellite', label: 'Satellite' },
 ];
 
 export function App() {
@@ -35,12 +52,16 @@ export function App() {
   const appRef = useRef(app);
   appRef.current = app;
   const mapRef = useRef<GridMapApi | null>(null);
-  const [basemap, setBasemap] = useState<Basemap>('dark');
+  const [basemap, setBasemap] = useState<Basemap>('satellite');
+  // A tapped palette tile waits for a map tap (touch screens); dragging places directly.
+  const [armed, setArmed] = useState<DcPreset | null>(null);
   const [showDistrict, setShowDistrict] = useState(true);
   const [zoom, setZoom] = useState(10);
   const [caption, setCaption] = useState('');
   const [hoverIds, setHoverIds] = useState<string[] | null>(null);
   // Slow colour fades for a moment after fixes are applied or the before/after view flips.
+  // Phones show one panel at a time under the map (see app.css); desktop ignores this.
+  const [mobileTab, setMobileTab] = useState<MobileTab>('scene');
   const [slowColors, setSlowColors] = useState(false);
   useEffect(() => {
     setSlowColors(true);
@@ -58,7 +79,11 @@ export function App() {
   }, [demo]);
 
   const { activeDc, report, selection, fixesApplied, stepResult } = app;
+  useEffect(() => {
+    if (selection) setMobileTab('inspector');
+  }, [selection]);
   const districtView = zoom >= DISTRICT_MIN_ZOOM;
+  const step: Step = !activeDc ? 1 : fixesApplied ? 3 : 2;
   const chartIds = useMemo(() => (report?.violations ?? []).slice(0, 3).map((v) => v.elementId), [report]);
   const selectedSite = selection?.kind === 'site' ? districtModel.sites.find((s) => s.id === selection.id) : undefined;
   // Rule-based advice (T-11) renders at once; an optional server-side rewrite replaces it when it validates.
@@ -86,17 +111,47 @@ export function App() {
 
   // Bottom dock: the active data center's violations, or, with none, everything loaded at the current step.
   const problems: Problem[] = useMemo(() => {
-    if (report) return problemsFromViolations(report.violations);
+    // Plants and imports run near capacity by design: only network equipment (substations, lines) is a problem.
+    const kindOf = new Map(app.grid.nodes.map((n) => [n.id, n.kind]));
+    const isNetwork = (id: string, kind: 'node' | 'line') => kind === 'line' || kindOf.get(id) === 'substation';
+    if (report) return problemsFromViolations(report.violations).filter((p) => isNetwork(p.id, p.kind));
     if (!stepResult) return [];
     const rows: Problem[] = [
       ...Object.entries(stepResult.nodes).map(([id, s]) => ({ id, kind: 'node' as const, u: s.utilization })),
       ...Object.entries(stepResult.lines).map(([id, s]) => ({ id, kind: 'line' as const, u: s.utilization })),
     ]
-      .filter((r) => r.u >= WARNING_UTILIZATION)
+      .filter((r) => r.u >= WARNING_UTILIZATION && isNetwork(r.id, r.kind))
       .map((r) => ({ id: r.id, kind: r.kind, peak: r.u, severity: r.u > 1 ? ('overload' as const) : ('warning' as const), startStep: app.step, endStep: app.step }));
     return rows.sort((a, b) => b.peak - a.peak);
-  }, [report, stepResult, app.step]);
+  }, [report, stepResult, app.step, app.grid]);
   const overloads = problems.filter((p) => p.severity === 'overload').length;
+
+  // What running over rating costs per day, on the grid as currently shown (estimates, see /method).
+  const costs = useMemo(() => {
+    const sim = app.after && !app.viewBefore ? app.after : app.before;
+    const map = new Map<string, OverloadCost>();
+    for (const p of problems) {
+      if (p.severity !== 'overload') continue;
+      const node = p.kind === 'node' ? app.grid.nodes.find((n) => n.id === p.id) : undefined;
+      const line = p.kind === 'line' ? app.grid.lines.find((l) => l.id === p.id) : undefined;
+      const rating = node?.capacityMw ?? line?.capacityMw;
+      if (!rating) continue;
+      const util = sim.steps.map((s) => (node ? s.nodes[p.id]?.utilization : s.lines[p.id]?.utilization) ?? 0);
+      if (!util.some((u) => u > 1)) continue;
+      const load = sim.steps.map((s) => (node ? s.nodes[p.id]?.loadMw ?? 0 : Math.abs(s.lines[p.id]?.flowMw ?? 0)));
+      map.set(p.id, overloadCost({ utilization: util, loadMw: load, ratingMw: rating, voltageKv: (node ?? line)!.voltageKv, transformer: Boolean(node), dayType: app.dayType }));
+    }
+    return map;
+  }, [problems, app.after, app.viewBefore, app.before, app.grid, app.dayType]);
+  const costTotal = useMemo(() => {
+    let clp = 0;
+    let customers = 0;
+    for (const c of costs.values()) {
+      clp += c.clpHkd;
+      customers += c.customerRiskHkd;
+    }
+    return { clp, customers };
+  }, [costs]);
 
   const highlightIds = hoverIds ?? app.highlightIds;
   const inspectorTitle =
@@ -109,16 +164,29 @@ export function App() {
           : 'Inspector';
 
   return (
-    <div className="app">
+    <div className="app" data-mtab={mobileTab}>
       <div className="app-menubar">
         <TopBar
           title="GridReady"
-          subtitle={`CLP grid · ${app.dataCenters.length} data center${app.dataCenters.length === 1 ? '' : 's'} · ${districtView ? 'District view' : 'City view'}`}
           right={
             <>
-              <button className="ui-btn" onClick={() => app.setPlacing(!app.placing)} aria-pressed={app.placing}>
-                {app.placing ? 'Placing: click map' : 'Add data center'}
-              </button>
+              <Stepper
+                step={step}
+                canReview={Boolean(activeDc)}
+                canFix={Boolean(report && report.recommendations.length)}
+                onStep={(n) => {
+                  if (n === 1) {
+                    app.setFixesApplied(false);
+                    setArmed(PRESETS[2]);
+                  } else if (n === 2) app.setFixesApplied(false);
+                  else app.setFixesApplied(true);
+                }}
+              />
+              <nav className="topnav" aria-label="Pages">
+                <a href={`${import.meta.env.BASE_URL}method/`}>How it works</a>
+                <a href={`${import.meta.env.BASE_URL}data/`}>Data</a>
+                <a href={`${import.meta.env.BASE_URL}about/`}>About</a>
+              </nav>
               <button className="ui-btn" onClick={() => demo.reset()}>
                 Reset
               </button>
@@ -141,7 +209,7 @@ export function App() {
 
         <DockSection title="Data centers" aside={<span className="mono dim">{app.dataCenters.length}</span>}>
           {app.dataCenters.length === 0 ? (
-            <p className="dim small">None yet. Click the map to place one.</p>
+            <p className="dim small">None yet. Drag one from the map's corner.</p>
           ) : (
             <ul className="outliner">
               {app.dataCenters.map((d) => (
@@ -164,6 +232,8 @@ export function App() {
           )}
         </DockSection>
 
+        <details className="dock-details">
+          <summary>Map options and legend</summary>
         <DockSection title="View">
           <div className="field">
             <span className="field-label">Basemap</span>
@@ -184,9 +254,24 @@ export function App() {
         <DockSection title="Legend">
           <Legend />
         </DockSection>
+        </details>
       </Dock>
 
-      <main className="app-viewport">
+      <main
+        className={`app-viewport ${armed ? 'is-armed' : ''}`}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes(DRAG_TYPE)) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+          }
+        }}
+        onDrop={(e) => {
+          const preset = PRESETS.find((p) => p.id === e.dataTransfer.getData(DRAG_TYPE));
+          if (!preset || !mapRef.current) return;
+          e.preventDefault();
+          app.placeDataCenter(mapRef.current.lngLatAt(e.clientX, e.clientY), preset.capacityMw, preset.profile);
+        }}
+      >
         <GridMap
           grid={app.grid}
           step={stepResult}
@@ -199,11 +284,14 @@ export function App() {
           colorTransitionMs={slowColors ? 420 : undefined}
           onReady={(api) => {
             mapRef.current = api;
+            if (window.matchMedia(PHONE_QUERY).matches) api.fitGrid();
             setZoom(api.getZoom());
             api.onZoom(setZoom);
           }}
           onMapClick={(lngLat) => {
-            if (app.placing) app.placeDataCenter(lngLat);
+            if (!armed) return;
+            app.placeDataCenter(lngLat, armed.capacityMw, armed.profile);
+            setArmed(null);
           }}
           onSelect={(id, kind) => {
             app.setSelection(id && kind ? { id, kind } : null);
@@ -215,7 +303,7 @@ export function App() {
           <span>{districtView ? 'District' : 'City'}</span>
           <span className="mono">z{zoom.toFixed(1)}</span>
           <span className="mono">{stepToTime(app.step)}</span>
-          {app.placing && <span className="accent">Click to place a data center</span>}
+          {armed && <span className="accent">Tap the map to place: {armed.label}</span>}
           {app.after && (
             <span className="viewport-compare" role="group" aria-label="Compare grid">
               <button className={app.viewBefore ? 'is-on' : ''} onClick={() => app.setViewBefore(true)}>
@@ -227,6 +315,22 @@ export function App() {
             </span>
           )}
         </div>
+        <Palette armed={armed} onArm={setArmed} />
+        {app.dataCenters.length === 0 && (
+          <div className="empty-card">
+            <h2>Will the grid carry your data center?</h2>
+            <p>Drag a data center onto the map. GridReady simulates a full day on CLP's grid and shows what breaks, when, and what it costs to fix.</p>
+            <button
+              className="empty-cta"
+              onClick={() => {
+                app.placeDataCenter([114.118, 22.534], 300, 'ai_training');
+                mapRef.current?.flyTo({ center: [114.1, 22.48], zoom: 11 }, 900);
+              }}
+            >
+              Try it: 300 MW AI campus at Sandy Ridge
+            </button>
+          </div>
+        )}
         <Caption text={caption} />
       </main>
 
@@ -243,6 +347,8 @@ export function App() {
           <SiteCard site={selectedSite} grid={app.grid} state={app.district.states?.[selectedSite.id]} onClose={() => app.setSelection(null)} />
         ) : activeDc ? (
           <>
+            {report && <Headline grid={app.baseGrid} dc={activeDc} report={report} after={app.after} riskPerDayHkd={app.after ? 0 : costTotal.customers + costTotal.clp} />}
+            {report && <BriefMe grid={app.baseGrid} dc={activeDc} report={report} after={app.after} riskPerDayHkd={app.after ? 0 : costTotal.customers + costTotal.clp} />}
             <FeasibilityPanel
               grid={app.baseGrid}
               dataCenter={activeDc}
@@ -284,13 +390,22 @@ export function App() {
           <div className="empty">
             <p>Nothing selected.</p>
             <ol>
-              <li>Click the map to place a data center (300 MW by default).</li>
+              <li>Drag a data center from the map's bottom-right corner onto the map.</li>
               <li>Read what breaks and when, then the fixes, here.</li>
               <li>Zoom into a district to see local substations and spare capacity.</li>
             </ol>
           </div>
         )}
       </Dock>
+
+      <nav className="mobile-tabs" aria-label="Panels">
+        {MOBILE_TABS.map((t) => (
+          <button key={t.id} className={t.id === mobileTab ? 'is-on' : ''} onClick={() => setMobileTab(t.id)}>
+            {t.label}
+            {t.id === 'problems' && overloads > 0 && <span className="mobile-badge">{overloads}</span>}
+          </button>
+        ))}
+      </nav>
 
       <section className="app-bottom">
         <div className="bottom-timeline">
@@ -311,7 +426,18 @@ export function App() {
           <Dock
             title={report ? 'What breaks' : `Loaded at ${stepToTime(app.step)}`}
             className="bottom-problems"
-            aside={overloads > 0 ? <span className="bottom-count">{overloads} over rating</span> : undefined}
+            aside={
+              overloads > 0 ? (
+                <>
+                  {costTotal.customers > 0 && (
+                    <span className="bottom-cost mono" title="Estimated daily cost if run as is. See How it works.">
+                      If run as is: CLP {fmtHkdM(costTotal.clp / 1e6)} · outage risk {fmtHkdM(costTotal.customers / 1e6)} per day
+                    </span>
+                  )}
+                  <span className="bottom-count">{overloads} over rating</span>
+                </>
+              ) : undefined
+            }
           >
             <Problems
               grid={app.grid}
@@ -323,6 +449,7 @@ export function App() {
               onSelect={(id, kind) => app.setSelection({ id, kind })}
               onHover={(id) => setHoverIds(id ? [id] : null)}
               emptyText={report ? 'Nothing goes over its rating with this data center.' : `Nothing above 80% of its rating at ${stepToTime(app.step)}.`}
+              costs={costs}
             />
           </Dock>
           <Dock title="Day chart" className="bottom-chart">
@@ -339,8 +466,10 @@ function DayChart({ app, report, ids, allIds }: { app: ReturnType<typeof useGrid
   const expanded = useDockExpanded();
   const [height, setHeight] = useState(168);
   useEffect(() => {
-    if (!expanded) return setHeight(168);
-    const fit = () => setHeight(Math.max(240, window.innerHeight - 140));
+    // Phones show the chart alone in a panel about 44% of the screen tall; fill it.
+    const phone = () => window.matchMedia(PHONE_QUERY).matches;
+    if (!expanded && !phone()) return setHeight(168);
+    const fit = () => setHeight(expanded ? Math.max(240, window.innerHeight - 140) : Math.max(160, Math.round(window.innerHeight * 0.44) - 24));
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -374,7 +503,7 @@ function FixResult({ report, before, after, upgraded }: { report: FeasibilityRep
     <section className={`gr-section fix-result ${clear ? 'is-clear' : 'is-partial'}`}>
       <h3 className="gr-h3">
         Fixes applied
-        <span className="gr-h3__aside">{upgraded} assets changed, shown in teal</span>
+        <span className="gr-h3__aside">{upgraded} assets changed, glowing blue on the map</span>
       </h3>
       <div className="fix-result-row">
         <span className="dim">Worst peak</span>

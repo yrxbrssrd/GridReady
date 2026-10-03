@@ -7,6 +7,11 @@ import { NEUTRAL_COLOR, UTILIZATION_COLOR_STOPS } from './geo';
 export const DISTRICT_MIN_ZOOM = 11.6;
 /** The capacity heatmap starts fading in here, a little before the sites appear. */
 const HEAT_FADE_FROM = 11;
+/**
+ * Below district zoom the layers are drawn at near-zero opacity instead of being cut by minzoom, so their WebGL
+ * programs compile at load rather than as a stall on the first zoom-in.
+ */
+const WARM = 0.001;
 
 export const SRC_SITES = 'district-sites';
 export const SRC_FEEDERS = 'district-feeders';
@@ -126,7 +131,7 @@ export function siteStateValues(overlay: DistrictOverlay, sitesOut: Float32Array
 }
 
 /** Zoom-driven fade from `from` to `to`, reaching `max`. A camera expression: free on the GPU, no JS. */
-const fadeIn = (from: number, to: number, max: number): ExpressionSpecification => ['interpolate', ['linear'], ['zoom'], from, 0, to, max];
+const fadeIn = (from: number, to: number, max: number): ExpressionSpecification => ['interpolate', ['linear'], ['zoom'], from, WARM, to, max];
 
 /**
  * Heatmap kernel radius in px: about 1.3 km on the ground at every zoom (35 m/px at z12 in HK), wide enough
@@ -145,7 +150,6 @@ export function addDistrictLayers(map: MlMap, beforeId?: string): void {
     id: DISTRICT_LAYERS.heatShort,
     type: 'heatmap',
     source: SRC_SITES,
-    minzoom: HEAT_FADE_FROM,
     filter: ['==', ['get', 'heat'], 0],
     paint: {
       'heatmap-weight': ['get', 'w'],
@@ -165,7 +169,6 @@ export function addDistrictLayers(map: MlMap, beforeId?: string): void {
     id: DISTRICT_LAYERS.heatOk,
     type: 'heatmap',
     source: SRC_SITES,
-    minzoom: HEAT_FADE_FROM,
     filter: ['==', ['get', 'heat'], 1],
     paint: {
       'heatmap-weight': ['get', 'w'],
@@ -186,14 +189,13 @@ export function addDistrictLayers(map: MlMap, beforeId?: string): void {
     id: DISTRICT_LAYERS.feeders,
     type: 'line',
     source: SRC_FEEDERS,
-    minzoom: DISTRICT_MIN_ZOOM - 0.3,
     paint: {
       'line-color': SITE_U_COLOR,
       'line-width': smix(0.5, 1.2),
       // Hidden below zoom 13 unless loaded; light feeders then fade in at 40%.
       'line-opacity': [
         'interpolate', ['linear'], ['zoom'],
-        DISTRICT_MIN_ZOOM - 0.3, 0,
+        DISTRICT_MIN_ZOOM - 0.3, WARM,
         DISTRICT_MIN_ZOOM + 0.2, ['case', S_LOADED, 0.9, 0],
         12.6, ['case', S_LOADED, 0.9, 0],
         13.2, ['case', S_LOADED, 0.9, 0.4],
@@ -204,7 +206,6 @@ export function addDistrictLayers(map: MlMap, beforeId?: string): void {
     id: DISTRICT_LAYERS.siteSelect,
     type: 'circle',
     source: SRC_SITES,
-    minzoom: DISTRICT_MIN_ZOOM - 0.3,
     filter: ['==', ['get', 'id'], ''],
     paint: {
       'circle-color': 'rgba(0,0,0,0)',
@@ -218,15 +219,14 @@ export function addDistrictLayers(map: MlMap, beforeId?: string): void {
     id: DISTRICT_LAYERS.sites,
     type: 'circle',
     source: SRC_SITES,
-    minzoom: DISTRICT_MIN_ZOOM - 0.3,
     paint: {
       // Small and dim unless loaded.
       'circle-radius': ['interpolate', ['linear'], ['zoom'], DISTRICT_MIN_ZOOM, smix(1.5, 3), 15, smix(2.5, 5)],
       'circle-color': SITE_U_COLOR,
       'circle-stroke-color': '#0d0f12',
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], DISTRICT_MIN_ZOOM, 0.5, 14, 1],
-      'circle-opacity': ['interpolate', ['linear'], ['zoom'], DISTRICT_MIN_ZOOM - 0.3, 0, DISTRICT_MIN_ZOOM + 0.2, smix(0.5, 1)],
-      'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], DISTRICT_MIN_ZOOM - 0.3, 0, DISTRICT_MIN_ZOOM + 0.2, smix(0.5, 1)],
+      'circle-opacity': ['interpolate', ['linear'], ['zoom'], DISTRICT_MIN_ZOOM - 0.3, WARM, DISTRICT_MIN_ZOOM + 0.2, smix(0.5, 1)],
+      'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], DISTRICT_MIN_ZOOM - 0.3, WARM, DISTRICT_MIN_ZOOM + 0.2, smix(0.5, 1)],
       'circle-pitch-alignment': 'viewport',
     },
   }, beforeId);

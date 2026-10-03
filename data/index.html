@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14171b" />
+    <title>Data and sources · GridReady</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script type="module" src="/src/pages/page.ts"></script>
+  </head>
+  <body>
+    <header class="page-top">
+      <a class="page-brand" href="../"><i></i>GridReady</a>
+      <nav class="page-nav">
+        <a href="../method/">How it works</a>
+        <a href="./" aria-current="page">Data</a>
+        <a href="../about/">About</a>
+        <a class="page-cta" href="../">Open the planner</a>
+      </nav>
+    </header>
+    <article>
+      <div class="kicker">Data</div>
+      <h1>What is real, what is estimated, and where it comes from</h1>
+      <p class="lede">Every figure in GridReady carries a source. <span class="tag v">verified</span> means it was read on a primary or reputable source. <span class="tag e">estimate</span> means it's an engineering assumption or a model value.</p>
+
+      <h2><span class="n">01</span>The network</h2>
+      <table>
+        <thead><tr><th>Layer</th><th>What we use</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>400kV routes and sites</td><td>OpenStreetMap power lines and substations (overhead lines are visible and mapped)</td><td><span class="tag v">verified</span></td></tr>
+          <tr><td>Power stations</td><td>Castle Peak 4,108 MW, Black Point 2,500 MW, Penny's Bay 300 MW (Wikipedia, gov.hk factsheet; capacities dated)</td><td><span class="tag v">verified</span></td></tr>
+          <tr><td>132kV primary substations</td><td>About 40 researched sites (CLP releases, EPD environmental reports, LegCo papers, Town Planning Board); the rest are real OSM sites with an estimated role</td><td><span class="tag v">verified</span> / <span class="tag e">estimate</span></td></tr>
+          <tr><td>11kV local substations</td><td>About 400 real OSM sites; feeding substation estimated by distance</td><td><span class="tag e">estimate</span></td></tr>
+          <tr><td>Underground cables, ratings</td><td>Not public. Typical engineering ratings, calibrated so today's grid has no overloads</td><td><span class="tag e">estimate</span></td></tr>
+          <tr><td>Peak demand</td><td>7,477 MW local maximum (CLP / gov.hk), spread by 2021 census population and land use</td><td><span class="tag v">verified</span> total / <span class="tag e">estimate</span> split</td></tr>
+          <tr><td>Neighbouring grids</td><td>Shenzhen (China Southern Grid) and HK Electric from OSM; context only, not simulated</td><td><span class="tag v">verified</span></td></tr>
+        </tbody>
+      </table>
+      <p>For scale: CLP reports 257 primary substations and about 15,900 secondary substations (2025 annual report). GridReady's 76 primary nodes are a simplified version of that network, grouped by district.</p>
+
+      <h2><span class="n">02</span>Why data centers, why now</h2>
+      <table>
+        <thead><tr><th>Fact</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Sandy Ridge data facility cluster: HK$23.8bn, ground broken March 2026, operating 2029</td><td><a href="https://www.datacenterdynamics.com/en/news/construction-begins-for-data-center-in-new-hong-kong-tech-hub/">DCD</a>, <a href="https://www.thestandard.com.hk/news/article/327934/Major-data-center-project-in-Northern-Metropolis-to-multiply-Hong-Kongs-computing-power">The Standard</a></td></tr>
+          <tr><td>Hong Kong data center market about 850 MW and facing power constraints (July 2026)</td><td><a href="https://www.datacentres.com/news/hong-kong-data-centre-market-850-mw-capacity-faces-acute-power-constraints-and-2-slot2-2026-07-21">Datacentres.com</a></td></tr>
+          <tr><td>CLP earns a permitted 8% return on net fixed assets under the Scheme of Control (to 2033)</td><td><a href="https://www.eeb.gov.hk/sites/default/files/en/node66/new_CLP_SCA_eng.pdf">EEB</a></td></tr>
+          <tr><td>CLP 2024–28 development plan: about HK$52.9bn capex</td><td><a href="https://www.legco.gov.hk/yr2023/english/panels/ea/papers/ea20231128cb1-1046-2-e.pdf">LegCo</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="n">03</span>Cost parameters</h2>
+      <table>
+        <thead><tr><th>Parameter</th><th>Value</th><th>Source</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Transformer aging law, 180,000 h life</td><td class="num">IEEE C57.91</td><td><a href="https://arxiv.org/pdf/1706.06255">summary</a></td><td><span class="tag v">verified</span></td></tr>
+          <tr><td>Transformer price</td><td class="num">US$30–35k / MVA</td><td><a href="https://powerpeakdigest.com/global-transformer-supply-constraints-ease-rystad/">Rystad, 2026</a></td><td><span class="tag v">verified</span> (Europe)</td></tr>
+          <tr><td>Value of lost load</td><td class="num">HK$100 / kWh</td><td><a href="https://www.acer.europa.eu/sites/default/files/events/documents/2024-05/Adequacy_metrics_implementation_landscape_2024.pdf">ACER 2024</a>; <a href="https://ideas.repec.org/a/eee/enepol/v72y2014icp204-210.html">HK household survey</a></td><td><span class="tag e">estimate</span></td></tr>
+          <tr><td>CLP average tariff 2026</td><td class="num">HK$1.406 / kWh</td><td><a href="https://www.info.gov.hk/gia/general/202511/18/P2025111800787.htm">gov.hk</a></td><td><span class="tag v">verified</span></td></tr>
+          <tr><td>Restoration time</td><td class="num">1.5 h</td><td><a href="https://www.thestandard.com.hk/news/article/61411/Power-giants-given-financial-incentive-to-shorten-outages">SoC restoration bands</a></td><td><span class="tag e">estimate</span></td></tr>
+          <tr><td>Trip hazard above rating</td><td class="num">see method</td><td>assumption</td><td><span class="tag e">estimate</span></td></tr>
+          <tr><td>Upgrade costs and lead times</td><td class="num">see method</td><td>engineering estimates</td><td><span class="tag e">estimate</span></td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="n">04</span>Attribution</h2>
+      <p>Map data © OpenStreetMap contributors (ODbL). Basemaps © CARTO, imagery © Esri, Maxar, Earthstar Geographics. District boundaries: Home Affairs Department via DATA.GOV.HK.</p>
+      <p class="foot">Missing or wrong? The full research notes, with every source, are in the project repository under <code>memory/</code>.</p>
+    </article>
+  </body>
+</html>
