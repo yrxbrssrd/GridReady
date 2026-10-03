@@ -87,6 +87,11 @@ export interface DataCenter {
   lngLat: LngLat;
   /** Substation the data centre connects to. */
   connectNodeId: string;
+  /**
+   * District layer only: the local (11kV) site it connects to, for loads small enough to connect locally.
+   * The backbone engine ignores it; the load still counts at connectNodeId (the site's parent).
+   */
+  connectSiteId?: string;
   /** Contracted peak draw. */
   capacityMw: number;
   profile: DataCenterProfileId;
@@ -152,7 +157,12 @@ export interface SimulationResult {
   peakUtilization: Record<string, number>;
 }
 
+/**
+ * Engines must ignore kinds they don't produce: 'transfer_load' comes from the district layer
+ * (src/district), which applies it itself by moving demand between substations.
+ */
 export type RecommendationKind =
+  | 'transfer_load'
   | 'upgrade_substation'
   | 'reinforce_line'
   | 'new_line'
