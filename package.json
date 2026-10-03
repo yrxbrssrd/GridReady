@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -b",
-    "start": "node server/index.mjs"
+    "start": "node --env-file-if-exists=.env server/index.mjs",
+    "dev:api": "node --env-file-if-exists=.env --watch server/index.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^6.11.2",

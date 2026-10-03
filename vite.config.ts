@@ -9,6 +9,10 @@ const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   plugins: [react()],
+  // Local development: `npm run dev:api` serves /api on :8080 (reading .env); the dev server forwards to it.
+  server: {
+    proxy: { '/api': 'http://localhost:8080' },
+  },
   build: {
     // MapLibre alone is about 1 MB minified (278 KB gzipped); it is split out and cached, so the warning is noise.
     chunkSizeWarningLimit: 1100,
