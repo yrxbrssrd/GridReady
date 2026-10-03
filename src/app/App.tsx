@@ -26,6 +26,7 @@ import { useGridApp } from './useGridApp';
 import { DRAG_TYPE, PRESETS, Palette, type DcPreset } from './Palette';
 import { Stepper, type Step } from './Stepper';
 import { Headline } from './Headline';
+import { BriefMe } from './BriefMe';
 import { overloadCost, type OverloadCost } from '../costs/overload';
 import './app.css';
 
@@ -347,6 +348,7 @@ export function App() {
         ) : activeDc ? (
           <>
             {report && <Headline grid={app.baseGrid} dc={activeDc} report={report} after={app.after} riskPerDayHkd={app.after ? 0 : costTotal.customers + costTotal.clp} />}
+            {report && <BriefMe grid={app.baseGrid} dc={activeDc} report={report} after={app.after} riskPerDayHkd={app.after ? 0 : costTotal.customers + costTotal.clp} />}
             <FeasibilityPanel
               grid={app.baseGrid}
               dataCenter={activeDc}

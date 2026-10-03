@@ -24,7 +24,7 @@ const types = {
 };
 
 // Optional handlers live in server/api/<name>.mjs and are loaded on first use.
-const apiRoutes = { 'POST /api/assist': './api/assist.mjs' };
+const apiRoutes = { 'POST /api/assist': './api/assist.mjs', 'POST /api/briefing': './api/briefing.mjs' };
 
 async function handleApi(req, res) {
   const route = apiRoutes[`${req.method} ${req.url.split('?')[0]}`];
