@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GridReady UI preview</title>
+    <style>
+      .pv-root { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+      .pv-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .pv-devbox { width: 220px; padding: 12px 14px; display: grid; gap: 8px; }
+      .pv-toggle { display: grid; gap: 4px; }
+      .pv-toggle .gr-segmented button { padding: 0 8px; font-size: 11.5px; height: 26px; }
+      .pv-chartcard { padding: 14px 20px 10px; }
+      .pv-charttitle { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+      .pv-charttitle span { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/ui/preview.tsx"></script>
+  </body>
+</html>
