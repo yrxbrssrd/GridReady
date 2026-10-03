@@ -1,23 +1,49 @@
-import { LngLatBounds, Map as MlMap, Marker, type GeoJSONSource, type MapMouseEvent, type PointLike, type StyleSpecification } from 'maplibre-gl';
+import { LngLatBounds, Map as MlMap, Marker, type GeoJSONSource, type MapMouseEvent, type PointLike } from 'maplibre-gl';
 import './maplibreWorker';
+import type { LocalSite } from '../types/district';
 import type { CameraTarget } from '../types/demo';
 import type { DataCenter, GridModel, LngLat, StepResult } from '../types/grid';
-import { FALLBACK_STYLE, addDistricts, firstLabelLayerId, styleFor, tuneBasemap, type Basemap } from './basemap';
-import { addDistrictLayers, buildDistrictData, setDistrictData, SITE_HIT_LAYERS, siteTooltip, type DistrictOverlay } from './district';
-import { nearestSubstation } from './geo';
 import {
+  ANCHOR_LABELS,
+  FALLBACK_BASEMAP,
+  addBasemap,
+  addDistricts,
+  baseStyle,
+  fadeOutAndRemove,
+  fetchBasemapStyle,
+  styleDistricts,
+  waterLayer,
+  whenSourcesLoaded,
+  type AddedBasemap,
+  type Basemap,
+} from './basemap';
+import {
+  addDistrictLayers,
+  buildDistrictData,
+  setDistrictData,
+  setSelectedSite,
+  siteStateValues,
+  SITE_HIT_LAYERS,
+  siteTooltip,
+  SRC_FEEDERS,
+  SRC_SITES,
+  type DistrictOverlay,
+} from './district';
+import {
+  BLINK_LAYERS,
   INITIAL_BOUNDS,
   LINE_HIT_LAYERS,
   NODE_HIT_LAYERS,
-  PULSE_LAYERS,
   SRC_DC_LINKS,
   SRC_LINES,
   SRC_NODES,
   addGridToStyle,
-  buildDcLinks,
   buildGridGeometry,
+  setPaint,
+  styleGridForBasemap,
   type GridGeometry,
 } from './layers';
+import { buildDcLinks, previewConnection, type LinkOverride } from './links';
 import { lineTooltip, nodeTooltip } from './tooltip';
 
 export type SelectKind = 'node' | 'line' | 'datacenter' | 'site' | null;
@@ -40,37 +66,63 @@ export interface ControllerCallbacks {
   onReady?: (api: GridMapApi) => void;
 }
 
-const STYLE_TIMEOUT_MS = 4000;
-const PULSE_PERIOD_MS = 1400;
+/** Overload blink period, and the minimum time between blink paint updates (about 15 fps is plenty). */
+const BLINK_PERIOD_MS = 1200;
+const BLINK_STEP_MS = 66;
 /** Colour tween time constant when the step changes. */
 const TWEEN_MS = 90;
+/** Grid fade-in on first paint, and the basemap crossfade. */
+const GRID_FADE_MS = 400;
+const CROSSFADE_MS = 350;
+/** How long a new basemap may take to load its first tiles before the crossfade runs anyway. */
+const TILE_WAIT_MS = 8000;
 const NEUTRAL = -1;
+const EMPTY_DISTRICT: DistrictOverlay = { model: { sites: [], feeders: [], districts: [] }, states: null, cells: [], requestMw: 0 };
+/** The colour tween pushes feature-state at most this often (about 30 fps); each push re-uploads paint arrays. */
+const TWEEN_STEP_MS = 33;
+/** Steps closer together than this (timeline playing) snap instead of tweening. */
+const FAST_STEP_MS = 400;
+
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 interface DcMarker {
   marker: Marker;
   el: HTMLDivElement;
-  label: HTMLDivElement;
+  name: HTMLSpanElement;
+  mw: HTMLSpanElement;
   dragging: boolean;
   moved: boolean;
 }
 
 /**
  * Owns one MapLibre map. Imperative so that the per-step hot path never touches React.
- * Sources and layers are created once per style load; steps only change feature-state.
+ *
+ * The map is created with a bundled offline style (HK outline), so the grid draws on the first frame without
+ * any network. Grid, district and data-centre layers are added once and never re-added. Real basemaps
+ * (CARTO, Esri) are inserted underneath them when their style JSON arrives and crossfade over the outline,
+ * so switching basemaps keeps every source, feature-state and marker.
  */
 export class GridMapController {
   readonly api: GridMapApi;
   private map: MlMap;
+  private reducedMotion = prefersReducedMotion();
+  private baseLoaded = false;
   private styleReady = false;
-  private usingFallback = false;
   private styleToken = 0;
   private destroyed = false;
   private readyFired = false;
-  private styleTimer: ReturnType<typeof setTimeout> | undefined;
   private raf = 0;
-  private lastPulse = 0;
+  private lastBlink = 0;
   private lastFrame = 0;
+  private lastStepAt = -Infinity;
+  private blinkActive = false;
+  private blinkShown = false;
   private resizeObserver: ResizeObserver;
+  private currentBasemap: AddedBasemap = FALLBACK_BASEMAP;
 
   private grid: GridModel | null = null;
   private geom: GridGeometry | null = null;
@@ -79,6 +131,12 @@ export class GridMapController {
   private highlight = new Set<string>();
   private selected: string | null = null;
   private district: DistrictOverlay | null = null;
+  private districtGeomKey: unknown[] = [];
+  private siteU = new Float32Array(0);
+  private feederU = new Float32Array(0);
+  private siteApplied = new Float32Array(0);
+  private feederApplied = new Float32Array(0);
+  private siteById = new Map<string, LocalSite>();
 
   /* Feature-state caches, indexed by numeric feature id. */
   private nodeTarget = new Float32Array(0);
@@ -100,13 +158,16 @@ export class GridMapController {
   ) {
     this.map = new MlMap({
       container,
+      style: baseStyle(this.reducedMotion),
       bounds: INITIAL_BOUNDS,
       fitBoundsOptions: { padding: 24 },
       pitch: 28,
       maxPitch: 65,
       attributionControl: { compact: true },
-      fadeDuration: 150,
+      fadeDuration: this.reducedMotion ? 0 : 150,
     });
+    // Dev-only handle for console debugging and headless screenshot scripts.
+    if (import.meta.env.DEV) (window as unknown as { __gridMap?: MlMap }).__gridMap = this.map;
     this.api = {
       flyTo: (t, ms) => this.flyTo(t, ms),
       fitGrid: () => this.fitGrid(),
@@ -118,11 +179,10 @@ export class GridMapController {
       },
     };
 
-    this.loadBasemap();
-    this.map.on('error', (e) => {
-      if (!this.styleReady) this.useFallback(e.error?.message ?? 'error');
+    this.map.once('style.load', () => {
+      this.baseLoaded = true;
+      this.addOverlays();
     });
-    this.map.on('style.load', () => this.onStyleLoad());
     this.map.on('click', (e) => this.onClick(e));
     this.map.on('mousemove', (e) => this.onHover(e));
     this.map.on('mouseout', () => this.clearHover());
@@ -136,7 +196,6 @@ export class GridMapController {
   destroy(): void {
     this.destroyed = true;
     cancelAnimationFrame(this.raf);
-    clearTimeout(this.styleTimer);
     this.resizeObserver.disconnect();
     for (const m of this.markers.values()) m.marker.remove();
     this.markers.clear();
@@ -150,17 +209,23 @@ export class GridMapController {
     this.grid = grid;
     this.geom = buildGridGeometry(grid);
     this.resetStateCaches();
-    if (!this.styleReady) return;
+    if (!this.styleReady) return this.addOverlays();
     (this.map.getSource(SRC_LINES) as GeoJSONSource).setData(this.geom.lines);
     (this.map.getSource(SRC_NODES) as GeoJSONSource).setData(this.geom.nodes);
     this.map.removeFeatureState({ source: SRC_LINES });
     this.map.removeFeatureState({ source: SRC_NODES });
     this.applyAll(true);
+    this.applyDistrict();
   }
 
   setStep(step: StepResult | null): void {
     this.step = step;
-    if (this.styleReady) this.applyStep(false);
+    // While the timeline plays, steps arrive faster than a tween settles: snap instead, which pushes
+    // feature-state once per step rather than every tween tick.
+    const now = performance.now();
+    const fast = now - this.lastStepAt < FAST_STEP_MS;
+    this.lastStepAt = now;
+    if (this.styleReady) this.applyStep(fast || this.reducedMotion);
     this.refreshTooltip();
   }
 
@@ -174,33 +239,68 @@ export class GridMapController {
     this.highlight = new Set(ids ?? []);
     if (this.styleReady) this.applyFlags();
     this.applyMarkerClasses();
+    this.updateBlinkActive();
   }
 
   setSelected(id: string | null | undefined): void {
     this.selected = id ?? null;
-    if (this.styleReady) this.applyFlags();
+    if (this.styleReady) {
+      this.applyFlags();
+      setSelectedSite(this.map, this.selected);
+    }
     this.applyMarkerClasses();
   }
 
-  /** District (11kV) overlay: local sites, feeders and the capacity map. null hides it. */
+  /** District (11kV) overlay: local sites, feeders and the capacity heatmap. null hides it. */
   setDistrict(overlay: DistrictOverlay | null): void {
+    const modelChanged = overlay?.model !== this.district?.model;
     this.district = overlay;
+    if (modelChanged) {
+      // Locally connected data centres end their connector at a site, so links depend on the model too.
+      this.siteById = new Map((overlay?.model.sites ?? []).map((s) => [s.id, s]));
+      this.applyDcLinks();
+    }
     this.applyDistrict();
   }
 
+  /**
+   * District geometry is rebuilt only when its inputs change (model, grid, capacity, request), not when
+   * `states` changes each step; per-step utilization is pushed as feature-state, changed values only.
+   */
   private applyDistrict(): void {
     if (!this.styleReady || !this.grid) return;
-    const empty = { model: { sites: [], feeders: [], districts: [] }, states: null, cells: [], requestMw: 0 };
-    setDistrictData(this.map, buildDistrictData(this.grid, this.district ?? empty));
+    const o = this.district ?? EMPTY_DISTRICT;
+    const key = [this.grid, o.model, o.cells, o.siteHosting, o.requestMw];
+    if (key.some((k, i) => k !== this.districtGeomKey[i])) {
+      this.districtGeomKey = key;
+      setDistrictData(this.map, buildDistrictData(this.grid, o));
+      this.siteU = new Float32Array(o.model.sites.length);
+      this.feederU = new Float32Array(o.model.feeders.length);
+      this.siteApplied = new Float32Array(o.model.sites.length).fill(Number.NaN);
+      this.feederApplied = new Float32Array(o.model.feeders.length).fill(Number.NaN);
+    }
+    siteStateValues(o, this.siteU, this.feederU);
+    this.pushChanged(SRC_SITES, this.siteU, this.siteApplied);
+    this.pushChanged(SRC_FEEDERS, this.feederU, this.feederApplied);
     if (this.hovered?.kind === 'site') this.refreshTooltip();
   }
 
-  /** Switches the basemap. Grid sources and layers are re-added on the next style.load. */
+  private pushChanged(source: string, next: Float32Array, applied: Float32Array): void {
+    for (let i = 0; i < next.length; i++) {
+      const v = next[i];
+      if (Math.abs(v - applied[i]) < 0.002) continue; // NaN compares false, so the first push always happens
+      applied[i] = v;
+      this.map.setFeatureState({ source, id: i }, { u: v });
+    }
+  }
+
+
+  /** Switches the basemap. The new one crossfades in under the grid; nothing else is touched. */
   setBasemap(basemap: Basemap): void {
-    if (basemap === this.basemap && !this.usingFallback) return;
+    if (basemap === this.basemap) return;
     this.basemap = basemap;
     this.hideTooltip();
-    this.loadBasemap();
+    if (this.styleReady) this.loadBasemap();
   }
 
   /* ---------- camera ---------- */
@@ -214,12 +314,13 @@ export class GridMapController {
         clearTimeout(safety);
         resolve();
       };
+      const duration = this.reducedMotion ? 0 : Math.max(0, durationMs);
       // moveend may not fire if the camera is already there.
-      const safety = setTimeout(finish, Math.max(0, durationMs) + 600);
+      const safety = setTimeout(finish, duration + 600);
       this.map.once('moveend', finish);
       const camera = { center: target.center, zoom: target.zoom, pitch: target.pitch, bearing: target.bearing };
-      if (durationMs <= 0) this.map.jumpTo(camera);
-      else this.map.flyTo({ ...camera, duration: durationMs, essential: true });
+      if (duration === 0) this.map.jumpTo(camera);
+      else this.map.flyTo({ ...camera, duration, curve: 1.3, easing: easeInOutCubic, essential: true });
     });
   }
 
@@ -228,71 +329,78 @@ export class GridMapController {
     if (nodes.length === 0) return;
     const bounds = new LngLatBounds();
     for (const n of nodes) bounds.extend(n.lngLat);
-    this.map.fitBounds(bounds, { padding: 60, duration: 1200, pitch: this.map.getPitch(), essential: true });
+    this.map.fitBounds(bounds, {
+      padding: 60,
+      duration: this.reducedMotion ? 0 : 1200,
+      easing: easeInOutCubic,
+      pitch: this.map.getPitch(),
+      essential: true,
+    });
   }
 
   /* ---------- style ---------- */
 
-  /**
-   * Fetches the style JSON ourselves so a slow network can't leave the map blank: after
-   * STYLE_TIMEOUT_MS the offline outline shows, and the real style still replaces it if it arrives later.
-   */
-  private loadBasemap(): void {
-    const token = ++this.styleToken;
-    this.styleReady = false;
-    this.usingFallback = false;
-    clearTimeout(this.styleTimer);
-    const style = styleFor(this.basemap);
-    if (typeof style !== 'string') {
-      this.map.setStyle(style, { diff: false });
-      return;
-    }
-    this.styleTimer = setTimeout(() => this.useFallback('timed out'), STYLE_TIMEOUT_MS);
-    fetch(style)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json() as Promise<StyleSpecification>;
-      })
-      .then((json) => {
-        if (token !== this.styleToken || this.destroyed) return;
-        clearTimeout(this.styleTimer);
-        this.styleReady = false;
-        this.usingFallback = false;
-        this.map.setStyle(json, { diff: false });
-      })
-      .catch((err: Error) => {
-        if (token === this.styleToken && !this.destroyed) this.useFallback(err.message);
-      });
-  }
-
-  private useFallback(reason: string): void {
-    if (this.styleReady || this.usingFallback) return;
-    console.warn(`GridMap: basemap '${this.basemap}' unavailable (${reason}), using the offline HK outline`);
-    this.usingFallback = true;
-    this.map.setStyle(FALLBACK_STYLE, { diff: false });
-  }
-
-  private onStyleLoad(): void {
-    if (!this.geom || this.map.getSource(SRC_LINES)) return;
-    clearTimeout(this.styleTimer);
-    this.styleReady = true;
-    const fallback = this.map.getStyle().name === FALLBACK_STYLE.name;
-    const labelsBefore = fallback ? undefined : firstLabelLayerId(this.map);
-    if (!fallback) tuneBasemap(this.map, this.basemap);
-    addDistricts(this.map, fallback ? 'fallback' : this.basemap, labelsBefore);
-    addDistrictLayers(this.map, labelsBefore);
-    addGridToStyle(this.map, this.geom, {
-      labels: !fallback,
-      lightBasemap: !fallback && this.basemap === 'streets',
-      beforeId: labelsBefore,
+  /** Adds district and grid layers to the base style, once both the style and the grid are present. */
+  private addOverlays(): void {
+    if (this.styleReady || !this.baseLoaded || !this.geom || this.destroyed) return;
+    const map = this.map;
+    addDistrictLayers(map, ANCHOR_LABELS);
+    const fades = addGridToStyle(map, this.geom, {
+      lightBasemap: false,
+      beforeId: ANCHOR_LABELS,
+      fadeMs: this.reducedMotion ? 0 : GRID_FADE_MS,
     });
+    addDistricts(map);
+    styleDistricts(map, 'fallback', 'fb-sea');
+    this.styleReady = true;
     this.resetStateCaches();
     this.applyAll(true);
     this.applyDistrict();
+    setSelectedSite(map, this.selected);
+    // Restore the opacities on the next frame, so the paint transition runs from 0 (GPU-side, no JS per frame).
+    if (fades.length) requestAnimationFrame(() => {
+      if (this.destroyed) return;
+      for (const [id, prop, value] of fades) setPaint(map, id, prop, value);
+    });
+    map.once('render', () => performance.mark('gm-first-grid-paint'));
     if (!this.readyFired) {
       this.readyFired = true;
       this.callbacks().onReady?.(this.api);
     }
+    this.loadBasemap();
+  }
+
+  /**
+   * Adds the selected basemap under the grid (style JSON is prefetched at module load), waits for its first
+   * tiles, then fades out whatever was there before (the offline outline or the previous basemap).
+   * Offline, the outline simply stays.
+   */
+  private loadBasemap(): void {
+    const token = ++this.styleToken;
+    const basemap = this.basemap;
+    fetchBasemapStyle(basemap)
+      .then(async (style) => {
+        if (token !== this.styleToken || this.destroyed) return;
+        const added = addBasemap(this.map, basemap, style, `bm${token}:`, this.currentBasemap);
+        await whenSourcesLoaded(this.map, added.sources, TILE_WAIT_MS);
+        if (this.destroyed) return;
+        if (token !== this.styleToken) {
+          // Superseded by a newer switch while loading: drop it without a fade.
+          fadeOutAndRemove(this.map, added, 0);
+          return;
+        }
+        const prev = this.currentBasemap;
+        this.currentBasemap = added;
+        styleDistricts(this.map, basemap, waterLayer(added));
+        styleGridForBasemap(this.map, basemap === 'streets');
+        fadeOutAndRemove(this.map, prev, this.reducedMotion ? 0 : CROSSFADE_MS);
+        performance.mark(`gm-basemap:${basemap}`);
+      })
+      .catch((err: Error) => {
+        if (token === this.styleToken && !this.destroyed) {
+          console.warn(`GridMap: basemap '${basemap}' unavailable (${err.message}), keeping the current one`);
+        }
+      });
   }
 
   private resetStateCaches(): void {
@@ -321,6 +429,7 @@ export class GridMapController {
     for (const [id, i] of geom.lineIds) this.lineTarget[i] = step?.lines[id]?.utilization ?? NEUTRAL;
     this.tweening = true;
     if (snap) this.tween(Infinity);
+    this.updateBlinkActive();
   }
 
   /** Moves current utilization toward the target and pushes changed values to feature-state. */
@@ -368,33 +477,52 @@ export class GridMapController {
     push(SRC_LINES, geom.lineIds);
   }
 
-  private pulseActive(): boolean {
-    if (this.highlight.size > 0) return true;
-    for (const u of this.lineTarget) if (u > 1) return true;
-    for (const u of this.nodeTarget) if (u > 1) return true;
-    return false;
+  /** Recomputed when the step or highlight changes, not per frame. */
+  private updateBlinkActive(): void {
+    let active = this.highlight.size > 0;
+    if (!active) for (const u of this.lineTarget) if (u > 1) { active = true; break; }
+    if (!active) for (const u of this.nodeTarget) if (u > 1) { active = true; break; }
+    this.blinkActive = active;
+  }
+
+  private setBlink(lineOpacity: number, nodeOpacity: number): void {
+    for (const id of BLINK_LAYERS.line) this.map.setPaintProperty(id, 'line-opacity', lineOpacity);
+    for (const id of BLINK_LAYERS.node) this.map.setPaintProperty(id, 'circle-stroke-opacity', nodeOpacity);
   }
 
   private frame = (now: number): void => {
     this.raf = requestAnimationFrame(this.frame);
     if (!this.styleReady) return;
-    const dt = this.lastFrame ? Math.min(100, now - this.lastFrame) : 16;
-    this.lastFrame = now;
-    if (this.tweening) this.tween(dt);
-    if (now - this.lastPulse >= 33 && this.pulseActive()) {
-      this.lastPulse = now;
-      const p = 0.5 + 0.5 * Math.sin((now / PULSE_PERIOD_MS) * Math.PI * 2);
-      for (const id of PULSE_LAYERS.line) this.map.setPaintProperty(id, 'line-opacity', 0.25 + 0.7 * p);
-      for (const id of PULSE_LAYERS.node) this.map.setPaintProperty(id, 'circle-opacity', 0.2 + 0.7 * p);
+    if (this.tweening && now - this.lastFrame >= TWEEN_STEP_MS) {
+      this.tween(this.lastFrame ? Math.min(100, now - this.lastFrame) : TWEEN_STEP_MS);
+      this.lastFrame = now;
     }
+    if (!this.blinkActive) {
+      if (this.blinkShown) {
+        this.blinkShown = false;
+        this.setBlink(0, 0);
+      }
+      return;
+    }
+    if (this.reducedMotion) {
+      // Static: the overload ring stays on, the lines keep their colour.
+      if (!this.blinkShown) this.setBlink(0, 1);
+      this.blinkShown = true;
+      return;
+    }
+    if (now - this.lastBlink < BLINK_STEP_MS) return;
+    this.lastBlink = now;
+    this.blinkShown = true;
+    const p = 0.5 + 0.5 * Math.sin((now / BLINK_PERIOD_MS) * Math.PI * 2);
+    this.setBlink(0.55 * p, 0.2 + 0.8 * p);
   };
 
   /* ---------- data centres ---------- */
 
-  private applyDcLinks(override?: { id: string; from: LngLat; toNodeId: string }): void {
+  private applyDcLinks(override?: LinkOverride): void {
     if (!this.styleReady || !this.geom) return;
     const src = this.map.getSource(SRC_DC_LINKS) as GeoJSONSource | undefined;
-    src?.setData(buildDcLinks(this.dataCenters, this.geom.nodeById, override));
+    src?.setData(buildDcLinks(this.dataCenters, this.geom.nodeById, this.siteById, override));
   }
 
   private syncMarkers(): void {
@@ -410,7 +538,8 @@ export class GridMapController {
         const cur = m.marker.getLngLat();
         if (cur.lng !== dc.lngLat[0] || cur.lat !== dc.lngLat[1]) m.marker.setLngLat(dc.lngLat);
       }
-      m.label.textContent = `${dc.name} · ${Math.round(dc.capacityMw).toLocaleString('en-US')} MW`;
+      m.name.textContent = dc.name;
+      m.mw.textContent = `${Math.round(dc.capacityMw).toLocaleString('en-US')} MW`;
     }
     for (const [id, m] of this.markers) {
       if (seen.has(id)) continue;
@@ -421,31 +550,41 @@ export class GridMapController {
   }
 
   private createMarker(id: string): DcMarker {
+    // The marker element is the square itself. MapLibre positions it absolutely with its centre on the
+    // lngLat; the label is absolutely positioned inside it, so it never changes the element's box or anchor.
     const el = document.createElement('div');
     el.className = 'gm-dc';
-    el.innerHTML =
-      '<div class="gm-dc-pulse"></div><div class="gm-dc-pulse is-late"></div><div class="gm-dc-icon"></div>';
     const label = document.createElement('div');
     label.className = 'gm-dc-label';
+    const name = document.createElement('span');
+    const sep = document.createElement('span');
+    sep.className = 'gm-dc-sep';
+    sep.textContent = ' · ';
+    const mw = document.createElement('span');
+    mw.className = 'gm-dc-mw';
+    label.append(name, sep, mw);
     el.appendChild(label);
 
-    const marker = new Marker({ element: el, draggable: true, anchor: 'center' });
-    const entry: DcMarker = { marker, el, label, dragging: false, moved: false };
+    const marker = new Marker({ element: el, draggable: true, anchor: 'center', subpixelPositioning: true });
+    const entry: DcMarker = { marker, el, name, mw, dragging: false, moved: false };
 
     marker.on('dragstart', () => {
       entry.dragging = true;
       entry.moved = false;
+      el.classList.add('is-dragging');
       this.hideTooltip();
     });
     marker.on('drag', () => {
       entry.moved = true;
       const p = marker.getLngLat();
       const from: LngLat = [p.lng, p.lat];
-      const snap = this.grid ? nearestSubstation(this.grid, from) : null;
-      if (snap) this.applyDcLinks({ id, from, toNodeId: snap.node.id });
+      const dc = this.dataCenters.find((d) => d.id === id);
+      const snap = this.grid ? previewConnection(this.grid, this.district?.model.sites ?? [], from, dc?.capacityMw ?? Infinity) : null;
+      if (snap) this.applyDcLinks({ id, from, to: snap.to, local: snap.local });
     });
     marker.on('dragend', () => {
       entry.dragging = false;
+      el.classList.remove('is-dragging');
       const p = marker.getLngLat();
       this.callbacks().onDataCenterMove?.(id, [p.lng, p.lat]);
     });
@@ -533,7 +672,7 @@ export class GridMapController {
     if (!h || !this.grid || !this.geom) return;
     let html = '';
     if (h.kind === 'site') {
-      if (this.hoveredSiteProps) html = siteTooltip(this.hoveredSiteProps);
+      if (this.hoveredSiteProps) html = siteTooltip(this.hoveredSiteProps, this.district?.states?.[h.id]);
     } else if (h.kind === 'node') {
       const node = this.geom.nodeById.get(h.id);
       if (node) html = nodeTooltip(node, this.step);
@@ -551,7 +690,7 @@ export class GridMapController {
     if (!p) return;
     const { clientWidth: cw, clientHeight: ch } = this.container;
     const { offsetWidth: tw, offsetHeight: th } = this.tooltip;
-    const x = p.x + 16 + tw > cw ? p.x - 16 - tw : p.x + 16;
+    const x = p.x + 14 + tw > cw ? p.x - 14 - tw : p.x + 14;
     const y = Math.min(Math.max(8, p.y - th / 2), ch - th - 8);
     this.tooltip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
