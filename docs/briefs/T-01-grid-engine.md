@@ -1,6 +1,6 @@
 # T-01 Grid engine: brief for GPT
 
-You are building the **simulation and feasibility engine** for an interactive grid-planning map of Hong Kong. Read [INSTRUCTIONS.md](../../INSTRUCTIONS.md) (workflow), [PLAN.md](../PLAN.md) (product) and **[src/types/grid.ts](../../src/types/grid.ts) (your contract, read every comment)** first.
+You are building the **simulation and feasibility engine** for an interactive grid-planning map of Hong Kong. Read [INSTRUCTIONS.md](../../INSTRUCTIONS.md) section 0 (workflow, and the shared memory in `memory/`), [PLAN.md](../PLAN.md) (product) and **[src/types/grid.ts](../../src/types/grid.ts) (your contract, read every comment)** first.
 
 ## Setup
 
@@ -132,6 +132,7 @@ At minimum:
 - `npm test` and `npm run typecheck` pass from a clean checkout, including the contract test you did not write.
 - Everything above is implemented, with no `TODO`s on the core path.
 - `docs/handoff/gpt-T-01.md` is written using the template in INSTRUCTIONS.md section 6. Include measured timings and any contract change you want to propose. Do not edit the contract yourself.
+- Anything another model should remember goes in `memory/notes/gpt.md`.
 - Commit with `T-01 ...` prefixes, push `gpt/grid-engine`, and stop.
 
 ## Notes

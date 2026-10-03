@@ -4,6 +4,7 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Add shared long-term memory folder `memory/` and wire it into INSTRUCTIONS.md section 0 and 5a.
 - Lock the idea: grid feasibility map for the Urbanization (CLP) track. Add `docs/PLAN.md`.
 - Scaffold Vite + React + TypeScript + MapLibre app, zero-dependency production server, vitest.
 - Add the engine contract (`src/types/grid.ts`), contract test, stub engine and placeholder HK grid.

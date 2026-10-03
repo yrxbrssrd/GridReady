@@ -2,7 +2,7 @@
 
 Hackathon project (Urbanization track, CLP). An interactive map of the CLP grid: drop a data centre, see what overloads over a simulated day, and get costed recommendations. Built by a team of AI agents (Claude, GPT, Kimi, GLM) working in parallel.
 
-**Contributors and agents: read [INSTRUCTIONS.md](INSTRUCTIONS.md) first**, then [docs/PLAN.md](docs/PLAN.md).
+**Contributors and agents: read [INSTRUCTIONS.md](INSTRUCTIONS.md) section 0 first.** It points to the shared long-term memory in [memory/](memory/README.md).
 
 - Task board: [docs/TASKS.md](docs/TASKS.md)
 - Changelog: [docs/CHANGELOG.md](docs/CHANGELOG.md)

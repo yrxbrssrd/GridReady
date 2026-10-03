@@ -6,6 +6,7 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 
 ## Interfaces
 
+- **Shared memory:** read [`memory/README.md`](../memory/README.md) before starting any task.
 - **Engine API and all data types:** [`src/types/grid.ts`](../src/types/grid.ts) (`GridEngine`). The contract. Only the orchestrator changes it.
 - **Engine entry point:** `src/engine/index.ts` exports `simulateDay`, `assessDataCenter`, `hostingCapacity`, `applyRecommendations`.
 - **Grid dataset:** `src/data/grid.ts` exports `hkGrid: GridModel`. Ids are unique across nodes and lines.
