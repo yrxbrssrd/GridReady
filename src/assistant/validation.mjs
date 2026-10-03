@@ -34,7 +34,7 @@ export function validateRewrite(original, candidate, context) {
     if (after.kind !== before.kind || !sameBag(facts(before.text), facts(after.text))
       || !sameBag(capitals(before.text), capitals(after.text))
       || !sameBag(qualifiers(before.text), qualifiers(after.text))
-      || names(before.text).some(name => !after.text.includes(name))
+      || !sameBag(names(before.text), names(after.text))
       || (context?.dcName && before.text.includes(context.dcName) && !after.text.includes(context.dcName))) return null;
   }
   // A rewrite owns wording only; model-supplied ids and extra fields never reach the UI.

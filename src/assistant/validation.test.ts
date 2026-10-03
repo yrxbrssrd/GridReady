@@ -40,6 +40,16 @@ describe('rewrite validation', () => {
     expect(validateRewrite(bullets, candidate, context)).toBeNull();
   });
 
+  it('preserves Chinese place names and rejects additional ones', () => {
+    const original = structuredClone(bullets);
+    original[0].text = original[0].text.replace('Sandy Ridge', '落馬洲');
+    const candidate = structuredClone(original);
+    candidate[0].text = candidate[0].text.replace('落馬洲', '落馬洲 or 沙田');
+    expect(validateRewrite(original, candidate, context)).toBeNull();
+    candidate[0].text = original[0].text.replace('MW available.', 'MW is available.');
+    expect(validateRewrite(original, candidate, context)).not.toBeNull();
+  });
+
   it('checks the request schema before any provider request', () => {
     expect(isAssistRequest({ bullets, context })).toBe(true);
     for (const value of [null, {}, { bullets, context: {} }, { bullets, context: { ...context, capacityMw: -1 } },
