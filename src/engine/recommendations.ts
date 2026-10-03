@@ -23,10 +23,6 @@ export function applyRecommendations(grid: GridModel, recommendations: Recommend
         line.reactancePu *= line.capacityMw / (line.capacityMw + rec.addedCapacityMw);
         line.capacityMw += rec.addedCapacityMw;
       }
-    } else if (rec.kind === 'new_line') {
-      // The shared contract has no voltage/reactance/length for a new line.
-      // Refuse to silently invent electrical parameters; propose a contract extension.
-      throw new Error('new_line needs voltage, reactance and length in the recommendation contract');
     }
   }
   return result;

@@ -39,10 +39,14 @@ npm run build
 - Placeholder geography, ratings, profiles and costs remain estimates; this is a screening model, not an AC/protection/voltage or utility connection approval study.
 - The fixed six-round upgrade budget can honestly return infeasible even where more extensive network redesign could work.
 - Storage is an indicative alternative based on the union of actual overload steps, only when it is one contiguous window of at most four steps. Recharge, dispatch and network-flow relief are not verified by the current contract; storage is never used to justify a feasible verdict.
-- The shared `new_line` recommendation does not carry reactance, voltage or length. The engine never emits it, and applying one throws a descriptive error instead of inventing electrical parameters.
+- The shared `new_line` recommendation does not carry reactance, voltage or length. The engine never emits it, and ignores it, consistent with the updated T-01 brief on dev (bc36825). Other unknown recommendation kinds, including transfer_load, are ignored as well.
 - Repeated calls to applyRecommendations should start from the original grid. Duplicate recommendation ids within a single call are ignored; already-applied upgrades cannot be identified across separate calls by the current GridModel.
 
 ## Questions for orchestrator
 - Please clarify the Recommendation contract wording: phase/relocation/storage are alternatives or scenario changes, while its current comment suggests every recommendation can be applied together as grid upgrades. UI should distinguish these and use the physical fix set for the before/after button.
 - If new_line is needed later, please add voltageKv, reactancePu and lengthKm to the shared contract first.
 - Please expand the unservedMw comment to include outages/islands. No type changes were made on this branch.
+
+## Additional integration verification
+- A clean archive of this branch passed npm ci, all tests and typecheck.
+- Integration snapshot with the latest dev data/types/contract test at bc36825 passed all 33 tests and typecheck, including the new real-grid data tests. The feature branch was not merged with or rebased onto dev.

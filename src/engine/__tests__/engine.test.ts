@@ -206,9 +206,9 @@ describe('feasibility and verified recommendations', () => {
     expect(storage.costHkdM).toBeCloseTo(60);
     expect(applyRecommendations(grid, [storage])).toEqual(grid);
   });
-  it('rejects unknown DC ids and unsupported new-line parameters explicitly', () => {
+  it('rejects unknown DC ids and ignores recommendation kinds it does not produce', () => {
     expect(() => assessDataCenter(hkGrid, base, 'missing')).toThrow('Unknown data centre');
-    expect(() => applyRecommendations(hkGrid, [{ id: 'new', kind: 'new_line', endpoints: ['a', 'b'], title: 'New cable', addedCapacityMw: 100, costHkdM: 1, leadTimeMonths: 1 }])).toThrow('new_line needs');
+    expect(applyRecommendations(hkGrid, [{ id: 'new', kind: 'new_line', endpoints: ['a', 'b'], title: 'New cable', addedCapacityMw: 100, costHkdM: 1, leadTimeMonths: 1 }])).toEqual(hkGrid);
   });
 });
 
