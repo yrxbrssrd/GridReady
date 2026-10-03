@@ -8,9 +8,24 @@
   --warn: #f5a623;
   --bad: #ff4d4f;
   --accent: #4da3ff;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+
+  --glass: rgba(16, 22, 30, 0.78);
+  --glass-strong: rgba(16, 22, 30, 0.92);
+  --hairline: rgba(255, 255, 255, 0.07);
+  --hairline-strong: rgba(255, 255, 255, 0.13);
+  --surface: rgba(255, 255, 255, 0.035);
+  --surface-hover: rgba(255, 255, 255, 0.07);
+  --dim: #5d6b7a;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--text);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
