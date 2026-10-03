@@ -1,3 +1,4 @@
+// Deploys rewrite this file in place; the running server (node --watch) restarts when it changes.
 // Shared by the browser and the dependency-free Node handler. No environment or network access here.
 const KINDS = new Set(['verdict', 'constraint', 'action', 'alternative', 'caveat']);
 const VERDICTS = new Set(['feasible', 'feasible_with_upgrades', 'infeasible']);
