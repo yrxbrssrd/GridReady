@@ -19,7 +19,7 @@ import {
 import { Dock, DockSection, useDockExpanded } from './Dock';
 import { Problems, problemsFromViolations, type Problem } from './Problems';
 import { createDemoController } from './demoController';
-import { interimAdvice } from './interimAdvice';
+import { advise, polish, type Advice } from '../assistant';
 import { SiteCard } from './SiteCard';
 import { useGridApp } from './useGridApp';
 import './app.css';
@@ -61,7 +61,28 @@ export function App() {
   const districtView = zoom >= DISTRICT_MIN_ZOOM;
   const chartIds = useMemo(() => (report?.violations ?? []).slice(0, 3).map((v) => v.elementId), [report]);
   const selectedSite = selection?.kind === 'site' ? districtModel.sites.find((s) => s.id === selection.id) : undefined;
-  const advice = useMemo(() => (activeDc && report ? interimAdvice(app.baseGrid, activeDc, report) : []), [activeDc, report, app.baseGrid]);
+  // Rule-based advice (T-11) renders at once; an optional server-side rewrite replaces it when it validates.
+  const rules = useMemo(() => {
+    if (!activeDc || !report) return [];
+    const local = activeDc.connectSiteId ? app.district.siteHosting?.[activeDc.connectSiteId] : undefined;
+    return advise({ grid: app.baseGrid, dataCenter: activeDc, report, local: local && { availableMw: local.availableMw, limitedBy: (local as { limitedBy?: 'site' | 'feeder' | 'primary' | 'backbone' }).limitedBy ?? 'site' } });
+  }, [activeDc, report, app.baseGrid, app.district.siteHosting]);
+  const [polished, setPolished] = useState<{ for: Advice[]; bullets: Advice[] } | null>(null);
+  useEffect(() => {
+    if (!activeDc || !report || rules.length === 0) return;
+    let current = true;
+    const t = setTimeout(() => {
+      polish(rules, { dcName: activeDc.name, capacityMw: activeDc.capacityMw, verdict: report.verdict }).then((r) => {
+        if (current && r.source === 'llm') setPolished({ for: rules, bullets: r.bullets });
+      });
+    }, 900);
+    return () => {
+      current = false;
+      clearTimeout(t);
+    };
+  }, [rules, activeDc, report]);
+  const aiPolished = polished?.for === rules;
+  const advice = aiPolished && polished ? polished.bullets : rules;
 
   // Bottom dock: the active data center's violations, or, with none, everything loaded at the current step.
   const problems: Problem[] = useMemo(() => {
@@ -242,7 +263,7 @@ export function App() {
                   <section className="gr-section">
                     <h3 className="gr-h3">
                       Assistant
-                      <span className="gr-h3__aside">what to do</span>
+                      <span className="gr-h3__aside">{aiPolished ? 'rewritten by AI, numbers checked' : 'what to do'}</span>
                     </h3>
                     <ul className="advice">
                       {advice.map((a, i) => (

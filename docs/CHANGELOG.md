@@ -4,6 +4,9 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Merge T-11 (GPT): the deterministic assistant `advise()` replaces the interim bullets in the inspector. An optional `/api/assist` AI rewrite, server-side key only, validated so every number is kept, is applied when it validates and is labelled "rewritten by AI, numbers checked".
+- Context grids: Shenzhen and HK Electric drawn in grey, not simulated. 400kV routes now reach their substation nodes.
+
 - Merge T-10 (GPT): engine and district calculations run in a Web Worker with latest-wins scheduling and memoisation. The app now uses `createEngineClient().evaluate`, so the UI thread only renders. Engine timing test fails only at 2x budget.
 - Grid coverage research complete (`memory/research/grid-coverage.md`): 37 substations and 23 links, sourced. Feeds T-14.
 
