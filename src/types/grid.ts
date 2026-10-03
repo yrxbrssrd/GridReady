@@ -175,8 +175,10 @@ export interface Recommendation {
   kind: RecommendationKind;
   /** Element the recommendation acts on, if any. */
   targetId?: string;
-  /** new_line only: the two node ids. */
+  /** new_line: the two node ids. transfer_load: [fromNodeId, toNodeId]. */
   endpoints?: [string, string];
+  /** transfer_load only: the local sites (src/types/district.ts) moved to the other substation. */
+  siteIds?: string[];
   /** One sentence for the UI, e.g. "Add a 240 MW transformer at San Tin". */
   title: string;
   addedCapacityMw: number;
