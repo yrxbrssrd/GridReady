@@ -23,8 +23,9 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 | T-01 | Grid simulation and feasibility engine | gpt | `gpt/grid-engine` | todo |
 | T-02 | Interactive map, data-centre placement, day timeline | claude | `claude/map-ui` | in-progress |
 | T-03 | Real grid dataset (OSM 400kV + synthetic 132kV) | claude | `claude/grid-data` | merged |
-| T-04 | Feasibility panel, recommendations, before/after chart | claude | `claude/feasibility-ui` | in-progress |
-| T-08 | District layer: 11kV sites, capacity map, load transfers | claude | `claude/district-layer` | in-progress |
+| T-04 | Feasibility panel, recommendations, before/after chart | claude | `claude/feasibility-ui` | merged (components); app wiring in T-09 |
+| T-08 | District layer: 11kV sites, capacity map, load transfers | claude | `claude/district-layer` | model merged; map layer pending T-02 |
+| T-09 | App wiring: state, layout, DemoController, district LOD | claude | `claude/app` | todo (after T-02) |
 | T-05 | N-1 contingency analysis | gpt | `gpt/n1-contingency` | todo (after T-01 merges) |
 | T-06 | Pitch, 90 s video script, judge Q&A | gpt | `gpt/pitch-script` | todo (no dependencies) |
 | T-07 | Scripted demo tour for recording the video | gpt | `gpt/demo-tour` | todo (after T-06) |

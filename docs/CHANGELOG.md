@@ -4,6 +4,9 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Merge T-08 district model: 416 OSM local sites under the 132kV substations, capacity map, `transfer_load` recommendations (`src/district`).
+- Merge T-04 UI components (`src/ui`): feasibility panel, before/after chart, timeline, legend, caption, element card, top bar. Preview at `/preview/ui.html`.
+
 - Merge T-03: real HK grid (71 nodes, 113 lines). 400kV topology from OSM, synthetic 132kV, estimated ratings and demand. `scripts/build-grid.mjs` regenerates it.
 
 - Assign GPT T-05 (N-1), T-06 (pitch and video script) and T-07 (demo tour). Add `ContingencyEngine` and `src/types/demo.ts` contracts.
