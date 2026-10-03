@@ -32,12 +32,13 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 | T-10 | Engine in a Web Worker, latest-wins, memo, perf budget | gpt | `gpt/engine-worker` | todo (next) |
 | T-11 | Fix assistant: deterministic 3-4 bullets + optional LLM via /api/assist | gpt | `gpt/assistant` | todo |
 | T-12 | Design overhaul: docked layout, flat design system, restyle UI kit | claude | `claude/design` | merged |
-| T-13 | Map polish: flat style, DC connectors, labels, smooth heatmap, fast load | claude (sub-agent) | `claude/map-polish` | in-progress |
+| T-13 | Map polish: flat style, DC connectors, labels, smooth heatmap, fast load | claude (sub-agent) | `claude/map-polish` | merged |
+| T-14 | Grid coverage: researched 132kV/400kV assets into the builder | gpt | `gpt/grid-coverage` | todo (after T-11; needs memory/research/grid-coverage.md) |
 | T-05 | N-1 contingency analysis | gpt | `gpt/n1-contingency` | todo (after T-01 merges) |
 | T-06 | Pitch, 90 s video script, judge Q&A | gpt | `gpt/pitch-script` | merged |
 | T-07 | Scripted demo tour for recording the video | gpt | `gpt/demo-tour` | todo (after T-06) |
 
-**GPT queue, in order (updated 2026-10-03):** T-10 → T-11 → T-05 → T-07. (T-01 and T-06 are merged.) Do them one at a time, each on a fresh branch from `origin/dev`, with a handoff note after each. If T-01 is waiting for review, go ahead with T-06.
+**GPT queue, in order (updated 2026-10-03):** T-10 → T-11 → T-14 → T-05 → T-07. T-01 and T-06 are merged. If T-14's research file isn't on dev yet, do T-05 first. Do them one at a time, each on a fresh branch from `origin/dev`, with a handoff note after each. If T-01 is waiting for review, go ahead with T-06.
 
 ### T-01 Grid simulation and feasibility engine
 - Owner: gpt
@@ -112,3 +113,7 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 
 ### T-13 Map polish (Claude sub-agent)
 - Files: `src/map/**`. Follows `memory/design.md`.
+
+### T-14 Grid coverage
+- Owner: gpt · Branch: `gpt/grid-coverage` · Scope: [docs/briefs/T-14-grid-coverage.md](briefs/T-14-grid-coverage.md)
+- Files allowed: `scripts/build-grid.mjs`, `scripts/build-district.mjs`, `scripts/data/**`, `src/data/*.generated.ts`, `src/data/grid.test.ts`, `docs/handoff/gpt-T-14.md`, `memory/notes/gpt-notes.md`

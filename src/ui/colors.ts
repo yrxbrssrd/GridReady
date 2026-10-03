@@ -2,20 +2,20 @@ import type { Violation } from '../types/grid';
 
 /** Utilization colour scale shared with the map. Stops are [utilization ratio, hex]. */
 export const UTIL_STOPS: ReadonlyArray<readonly [number, string]> = [
-  [0, '#2ecc71'],
-  [0.6, '#a3d977'],
-  [0.8, '#f5a623'],
-  [1.0, '#ff4d4f'],
-  [1.2, '#c21f3a'],
+  [0, '#3fb950'],
+  [0.6, '#9bc53d'],
+  [0.8, '#d29922'],
+  [1.0, '#f85149'],
+  [1.2, '#b62324'],
 ];
 
 export const SEVERITY_COLORS: Record<Violation['severity'], string> = {
-  warning: '#f5a623',
-  overload: '#ff4d4f',
+  warning: '#d29922',
+  overload: '#f85149',
 };
 
 /** Distinct series colours for chart lines. Kept clear of the green/amber/red utilization scale. */
-export const SERIES_COLORS = ['#4da3ff', '#b48cff', '#2dd4bf', '#f472b6', '#e2e8f0'] as const;
+export const SERIES_COLORS = ['#4c9eff', '#b48cff', '#2dd4bf', '#f472b6', '#d6dbe1'] as const;
 
 function hexToRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);

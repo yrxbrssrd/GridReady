@@ -143,8 +143,15 @@ export function useGridApp() {
   }, [backboneReport, hosting, deferredScenario, activeDcId]);
 
   const district: DistrictOverlay = useMemo(
-    () => ({ model: fixed.model, states, cells, requestMw: activeDc?.capacityMw ?? 20 }),
-    [fixed.model, states, cells, activeDc?.capacityMw],
+    // The 11kV heatmap answers "where can a local connection go": large loads use 132kV, so show 20 MW for them.
+    () => ({
+      model: fixed.model,
+      states,
+      cells,
+      siteHosting: hosting,
+      requestMw: activeDc && activeDc.capacityMw <= LOCAL_CONNECTION_MAX_MW ? activeDc.capacityMw : 20,
+    }),
+    [fixed.model, states, cells, hosting, activeDc],
   );
 
   useEffect(() => {

@@ -4,6 +4,10 @@ Orchestrator only. Newest first. One entry per merge into `dev` or `main`.
 
 ## Unreleased (dev)
 
+- Merge T-13 map polish: flat map, halo only on loaded elements, smooth district heatmaps, instant first paint with basemap crossfade, about 49 fps playback (from 19 to 31). Fix data-center connector drift (marker CSS overrode MapLibre positioning).
+- Problems strip at the bottom, fixes and advice in the inspector, "Data center N" naming, UI colours aligned to the design palette.
+- Assign T-14 grid coverage to GPT.
+
 - Merge T-12: docked IDE-style layout (scene, viewport, inspector, bottom dock with Assistant / Day chart / Issues), flat design system (`memory/design.md`), interim rule-based assistant bullets (to be replaced by T-11).
 - Merge T-01 engine (GPT) and T-06 pitch (GPT).
 

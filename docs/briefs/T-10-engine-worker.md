@@ -90,6 +90,14 @@ Add focused optimisations in `src/engine/**`. If a district hot spot needs a cha
 
 Include a timing test with generous thresholds.
 
+### 5. Make timing tests robust
+
+`src/engine/__tests__/engine.test.ts` failed once at 10.6 ms against a 10 ms budget while other agents loaded the machine. Change it to:
+- the median of several runs, after warmup,
+- with a budget that stays meaningful but doesn't flake (e.g. fail only above 2x the budget, and log when it's over 1x).
+
+Do the same for any new timing tests.
+
 ## Not in scope
 
 Changing `src/app/**`. Claude will switch the app to `createEngineClient()` after you hand off. Show the intended call site in your handoff note.
