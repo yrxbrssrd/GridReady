@@ -1,3 +1,4 @@
+// Deploys rewrite this file in place; the running server (node --watch) restarts when it changes.
 import { isAssistRequest, validateRewrite } from '../../src/assistant/validation.mjs';
 
 const MAX_BODY_BYTES = 16 * 1024;

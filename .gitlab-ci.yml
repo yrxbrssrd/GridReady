@@ -61,7 +61,8 @@ deploy:
     - ssh-keygen -lf ~/.ssh/id_ed25519
   script:
     # The built app plus the server and the one source module it imports. --relative keeps their paths.
-    - rsync -az --delete --relative -e "ssh -i ~/.ssh/id_ed25519"
+    # --inplace keeps file identities, so the server's `node --watch` sees every change and restarts.
+    - rsync -az --delete --inplace --relative -e "ssh -i ~/.ssh/id_ed25519"
         dist/ server/ src/assistant/validation.mjs package.json
         "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
   environment:
