@@ -24,6 +24,17 @@ import { SiteCard } from './SiteCard';
 import { useGridApp } from './useGridApp';
 import './app.css';
 
+/** Must match the phone layout media query in app.css. */
+const PHONE_QUERY = '(max-width: 820px), (max-height: 500px) and (max-width: 1000px)';
+
+type MobileTab = 'scene' | 'inspector' | 'problems' | 'chart';
+const MOBILE_TABS: { id: MobileTab; label: string }[] = [
+  { id: 'inspector', label: 'Data center' },
+  { id: 'problems', label: 'Problems' },
+  { id: 'chart', label: 'Chart' },
+  { id: 'scene', label: 'Scene' },
+];
+
 const BASEMAPS: { id: Basemap; label: string }[] = [
   { id: 'dark', label: 'Dark' },
   { id: 'streets', label: 'Streets' },
@@ -41,6 +52,8 @@ export function App() {
   const [caption, setCaption] = useState('');
   const [hoverIds, setHoverIds] = useState<string[] | null>(null);
   // Slow colour fades for a moment after fixes are applied or the before/after view flips.
+  // Phones show one panel at a time under the map (see app.css); desktop ignores this.
+  const [mobileTab, setMobileTab] = useState<MobileTab>('scene');
   const [slowColors, setSlowColors] = useState(false);
   useEffect(() => {
     setSlowColors(true);
@@ -58,6 +71,9 @@ export function App() {
   }, [demo]);
 
   const { activeDc, report, selection, fixesApplied, stepResult } = app;
+  useEffect(() => {
+    if (selection) setMobileTab('inspector');
+  }, [selection]);
   const districtView = zoom >= DISTRICT_MIN_ZOOM;
   const chartIds = useMemo(() => (report?.violations ?? []).slice(0, 3).map((v) => v.elementId), [report]);
   const selectedSite = selection?.kind === 'site' ? districtModel.sites.find((s) => s.id === selection.id) : undefined;
@@ -109,7 +125,7 @@ export function App() {
           : 'Inspector';
 
   return (
-    <div className="app">
+    <div className="app" data-mtab={mobileTab}>
       <div className="app-menubar">
         <TopBar
           title="GridReady"
@@ -199,6 +215,7 @@ export function App() {
           colorTransitionMs={slowColors ? 420 : undefined}
           onReady={(api) => {
             mapRef.current = api;
+            if (window.matchMedia(PHONE_QUERY).matches) api.fitGrid();
             setZoom(api.getZoom());
             api.onZoom(setZoom);
           }}
@@ -292,6 +309,15 @@ export function App() {
         )}
       </Dock>
 
+      <nav className="mobile-tabs" aria-label="Panels">
+        {MOBILE_TABS.map((t) => (
+          <button key={t.id} className={t.id === mobileTab ? 'is-on' : ''} onClick={() => setMobileTab(t.id)}>
+            {t.label}
+            {t.id === 'problems' && overloads > 0 && <span className="mobile-badge">{overloads}</span>}
+          </button>
+        ))}
+      </nav>
+
       <section className="app-bottom">
         <div className="bottom-timeline">
           <Timeline
@@ -339,8 +365,10 @@ function DayChart({ app, report, ids, allIds }: { app: ReturnType<typeof useGrid
   const expanded = useDockExpanded();
   const [height, setHeight] = useState(168);
   useEffect(() => {
-    if (!expanded) return setHeight(168);
-    const fit = () => setHeight(Math.max(240, window.innerHeight - 140));
+    // Phones show the chart alone in a panel about 44% of the screen tall; fill it.
+    const phone = () => window.matchMedia(PHONE_QUERY).matches;
+    if (!expanded && !phone()) return setHeight(168);
+    const fit = () => setHeight(expanded ? Math.max(240, window.innerHeight - 140) : Math.max(160, Math.round(window.innerHeight * 0.44) - 24));
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
