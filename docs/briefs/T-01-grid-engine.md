@@ -137,6 +137,8 @@ At minimum:
 
 ## Notes
 
+- `applyRecommendations` must **ignore kinds it doesn't produce** (e.g. `transfer_load`, which the district layer handles). Ignore `DataCenter.connectSiteId` too.
+
 - The grid in `src/data/grid.ts` is a placeholder. Task T-03 will swap in a larger, researched dataset with the same shape, so don't hardcode node ids outside tests.
 - Ids of nodes and lines are unique across both sets.
 - If something in this brief conflicts with `src/types/grid.ts`, the types file wins. Note the conflict in your handoff.

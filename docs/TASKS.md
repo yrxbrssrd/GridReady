@@ -11,6 +11,7 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 - **Engine entry point:** `src/engine/index.ts` exports `simulateDay`, `assessDataCenter`, `hostingCapacity`, `applyRecommendations`.
 - **Grid dataset:** `src/data/grid.ts` exports `hkGrid: GridModel`. Ids are unique across nodes and lines.
 - **Contract test:** `src/contract.test.ts`. Every branch keeps it green.
+- **District layer contract:** `src/types/district.ts` (T-08). The engine ignores `transfer_load` recommendations and `DataCenter.connectSiteId`.
 - **N-1 contract:** `ContingencyEngine` in `src/types/grid.ts` (T-05).
 - **Demo tour contract:** `DemoController` and `DemoBeat` in `src/types/demo.ts` (T-07). The UI implements the controller.
 - **Production server:** `npm run build && npm start` serves `dist/` on `PORT` (default 8080). `/api/*` is reserved for a future backend.
@@ -23,6 +24,7 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 | T-02 | Interactive map, data-centre placement, day timeline | claude | `claude/map-ui` | in-progress |
 | T-03 | Real grid dataset (OSM 400kV + synthetic 132kV) | claude | `claude/grid-data` | merged |
 | T-04 | Feasibility panel, recommendations, before/after chart | claude | `claude/feasibility-ui` | in-progress |
+| T-08 | District layer: 11kV sites, capacity map, load transfers | claude | `claude/district-layer` | in-progress |
 | T-05 | N-1 contingency analysis | gpt | `gpt/n1-contingency` | todo (after T-01 merges) |
 | T-06 | Pitch, 90 s video script, judge Q&A | gpt | `gpt/pitch-script` | todo (no dependencies) |
 | T-07 | Scripted demo tour for recording the video | gpt | `gpt/demo-tour` | todo (after T-06) |
@@ -77,3 +79,14 @@ Status: `todo` · `in-progress` · `review` · `merged` · `rejected`
 - Scope: [docs/briefs/T-07-demo-tour.md](briefs/T-07-demo-tour.md)
 - Files allowed: `src/demo/**`, `docs/handoff/gpt-T-07.md`, `memory/notes/gpt-notes.md`
 - Done when: `tour` and `runTour` are exported and tested with a fake controller, with a runtime of 85 to 90 s.
+
+### T-08 District layer
+- Owner: claude
+- Branch: `claude/district-layer`
+- Scope:
+  - About 550 real OSM local substation sites in CLP's area, as 11kV sites hanging radially off the 132kV substations, with each parent's demand split across its sites.
+  - Per-step local states and hosting capacity, plus a capacity-map grid ("where can I connect X MW").
+  - `transfer_load` recommendations (move sites to a neighbouring primary substation).
+  - Map LOD layer at district zoom, added after T-02 merges.
+- Files allowed: `src/district/**`, `scripts/build-district.mjs`, `src/data/district.generated.ts`, `src/data/grid.ts`.
+- Done when: the district model is generated and tested, the capacity map renders at district zoom, and a ≤ 30 MW data centre connects at 11kV.

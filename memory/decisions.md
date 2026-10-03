@@ -36,3 +36,11 @@ Orchestrator only (propose new decisions in `notes/<agent>-notes.md` or a handof
 
 ### D-08 2026-10-03 Shared long-term memory lives in `memory/` in the repo
 - Why: chat history and model-local memory don't carry across models. Everything another agent needs goes here (see `memory/README.md`).
+
+### D-09 2026-10-03 Two levels of detail: city backbone plus district (11kV) layer
+- What: the city view shows the 400/132kV backbone, simulated by `src/engine`. At district zoom, the map shows real OSM local substation sites, fed radially from their 132kV parent, a capacity heatmap ("where can I connect X MW") and `transfer_load` recommendations.
+- Why: the owner wants the tool to work at the level CLP actually operates (districts, primary substations, feeders, load transfers), not long new cables. UK network operators publish this kind of capacity map, so the format is recognisable.
+- Rules:
+  - Data centres of 30 MW or less connect at 11kV, larger ones at 132kV.
+  - Each parent's demand equals the sum of its sites' demand, so the backbone engine needs no change.
+  - Site locations are real; roles and ratings are estimates.
