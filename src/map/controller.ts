@@ -32,6 +32,7 @@ import {
 import {
   BLINK_LAYERS,
   INITIAL_BOUNDS,
+  LAYER,
   LINE_HIT_LAYERS,
   NODE_HIT_LAYERS,
   SRC_DC_LINKS,
@@ -45,6 +46,12 @@ import {
 } from './layers';
 import { buildDcLinks, previewConnection, type LinkOverride } from './links';
 import { lineTooltip, nodeTooltip } from './tooltip';
+
+function sameIds(a: Map<string, number>, b: Map<string, number>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [id, i] of a) if (b.get(id) !== i) return false;
+  return true;
+}
 
 export type SelectKind = 'node' | 'line' | 'datacenter' | 'site' | null;
 
@@ -144,7 +151,9 @@ export class GridMapController {
   private lineTarget = new Float32Array(0);
   private lineCur = new Float32Array(0);
   private tweening = false;
-  private appliedFlags = new Map<string, { hl: boolean; sel: boolean }>();
+  private appliedFlags = new Map<string, { hl: boolean; sel: boolean; up: boolean }>();
+  private upgraded = new Set<string>();
+  private tweenMs = TWEEN_MS;
 
   private markers = new Map<string, DcMarker>();
   private hovered: { kind: 'node' | 'line' | 'site'; id: string } | null = null;
@@ -206,8 +215,17 @@ export class GridMapController {
 
   setGrid(grid: GridModel): void {
     if (grid === this.grid) return;
+    const prev = this.geom;
     this.grid = grid;
     this.geom = buildGridGeometry(grid);
+    // Same elements with new ratings (e.g. fixes applied): keep feature state and tween colours smoothly.
+    if (prev && this.styleReady && sameIds(prev.nodeIds, this.geom.nodeIds) && sameIds(prev.lineIds, this.geom.lineIds)) {
+      (this.map.getSource(SRC_LINES) as GeoJSONSource).setData(this.geom.lines);
+      (this.map.getSource(SRC_NODES) as GeoJSONSource).setData(this.geom.nodes);
+      this.applyAll(false);
+      this.applyDistrict();
+      return;
+    }
     this.resetStateCaches();
     if (!this.styleReady) return this.addOverlays();
     (this.map.getSource(SRC_LINES) as GeoJSONSource).setData(this.geom.lines);
@@ -249,6 +267,24 @@ export class GridMapController {
       setSelectedSite(this.map, this.selected);
     }
     this.applyMarkerClasses();
+  }
+
+  /**
+   * Elements upgraded by applied fixes: teal parallel line / ring that fades in.
+   * Fading in uses a paint transition, so there is no per-frame work.
+   */
+  setUpgraded(ids: string[] | undefined): void {
+    this.upgraded = new Set(ids ?? []);
+    if (!this.styleReady) return;
+    this.applyFlags();
+    const visible = this.upgraded.size > 0 ? 1 : 0;
+    if (this.map.getLayer(LAYER.lineUpgrade)) this.map.setPaintProperty(LAYER.lineUpgrade, 'line-opacity', visible * 0.95);
+    if (this.map.getLayer(LAYER.nodeUpgrade)) this.map.setPaintProperty(LAYER.nodeUpgrade, 'circle-stroke-opacity', visible);
+  }
+
+  /** Colour tween time constant; slow it down for one-off changes such as applying fixes. */
+  setTransitionMs(ms: number | undefined): void {
+    this.tweenMs = ms ?? TWEEN_MS;
   }
 
   /** District (11kV) overlay: local sites, feeders and the capacity heatmap. null hides it. */
@@ -356,6 +392,7 @@ export class GridMapController {
     this.resetStateCaches();
     this.applyAll(true);
     this.applyDistrict();
+    this.setUpgraded([...this.upgraded]);
     setSelectedSite(map, this.selected);
     // Restore the opacities on the next frame, so the paint transition runs from 0 (GPU-side, no JS per frame).
     if (fades.length) requestAnimationFrame(() => {
@@ -392,7 +429,7 @@ export class GridMapController {
         const prev = this.currentBasemap;
         this.currentBasemap = added;
         styleDistricts(this.map, basemap, waterLayer(added));
-        styleGridForBasemap(this.map, basemap === 'streets');
+        styleGridForBasemap(this.map, false);
         fadeOutAndRemove(this.map, prev, this.reducedMotion ? 0 : CROSSFADE_MS);
         performance.mark(`gm-basemap:${basemap}`);
       })
@@ -434,7 +471,7 @@ export class GridMapController {
 
   /** Moves current utilization toward the target and pushes changed values to feature-state. */
   private tween(dtMs: number): void {
-    const k = Number.isFinite(dtMs) ? 1 - Math.exp(-dtMs / TWEEN_MS) : 1;
+    const k = Number.isFinite(dtMs) ? 1 - Math.exp(-dtMs / this.tweenMs) : 1;
     const a = this.tweenSource(SRC_NODES, this.nodeTarget, this.nodeCur, k);
     const b = this.tweenSource(SRC_LINES, this.lineTarget, this.lineCur, k);
     this.tweening = a || b;
@@ -462,13 +499,13 @@ export class GridMapController {
   private applyFlags(): void {
     const geom = this.geom;
     if (!geom || !this.styleReady) return;
-    const want = (id: string) => ({ hl: this.highlight.has(id), sel: this.selected === id });
+    const want = (id: string) => ({ hl: this.highlight.has(id), sel: this.selected === id, up: this.upgraded.has(id) });
     const push = (source: string, ids: Map<string, number>) => {
       for (const [id, i] of ids) {
         const key = `${source}:${i}`;
         const next = want(id);
-        const prev = this.appliedFlags.get(key) ?? { hl: false, sel: false };
-        if (prev.hl === next.hl && prev.sel === next.sel) continue;
+        const prev = this.appliedFlags.get(key) ?? { hl: false, sel: false, up: false };
+        if (prev.hl === next.hl && prev.sel === next.sel && prev.up === next.up) continue;
         this.appliedFlags.set(key, next);
         this.map.setFeatureState({ source, id: i }, next);
       }

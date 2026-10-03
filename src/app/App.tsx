@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { districtModel } from '../district';
 import { DISTRICT_MIN_ZOOM, GridMap, type Basemap, type GridMapApi } from '../map';
-import { WARNING_UTILIZATION } from '../types/grid';
+import { WARNING_UTILIZATION, type FeasibilityReport, type SimulationResult } from '../types/grid';
 import {
   Caption,
   ElementCard,
@@ -12,9 +12,11 @@ import {
   TopBar,
   UtilizationChart,
   fmtMw,
+  fmtPct,
+  utilColor,
   stepToTime,
 } from '../ui';
-import { Dock, DockSection } from './Dock';
+import { Dock, DockSection, useDockExpanded } from './Dock';
 import { Problems, problemsFromViolations, type Problem } from './Problems';
 import { createDemoController } from './demoController';
 import { interimAdvice } from './interimAdvice';
@@ -38,6 +40,13 @@ export function App() {
   const [zoom, setZoom] = useState(10);
   const [caption, setCaption] = useState('');
   const [hoverIds, setHoverIds] = useState<string[] | null>(null);
+  // Slow colour fades for a moment after fixes are applied or the before/after view flips.
+  const [slowColors, setSlowColors] = useState(false);
+  useEffect(() => {
+    setSlowColors(true);
+    const t = setTimeout(() => setSlowColors(false), 1600);
+    return () => clearTimeout(t);
+  }, [app.fixesApplied, app.viewBefore]);
 
   const demo = useMemo(
     () => createDemoController({ app: appRef, map: mapRef, setCaption, setChartOpen: () => {} }),
@@ -165,6 +174,8 @@ export function App() {
           selectedId={selection?.id ?? null}
           basemap={basemap}
           district={showDistrict ? app.district : null}
+          upgradedIds={app.viewBefore ? undefined : app.upgradedIds}
+          colorTransitionMs={slowColors ? 420 : undefined}
           onReady={(api) => {
             mapRef.current = api;
             setZoom(api.getZoom());
@@ -184,6 +195,16 @@ export function App() {
           <span className="mono">z{zoom.toFixed(1)}</span>
           <span className="mono">{stepToTime(app.step)}</span>
           {app.placing && <span className="accent">Click to place a data center</span>}
+          {app.after && (
+            <span className="viewport-compare" role="group" aria-label="Compare grid">
+              <button className={app.viewBefore ? 'is-on' : ''} onClick={() => app.setViewBefore(true)}>
+                Before
+              </button>
+              <button className={!app.viewBefore ? 'is-on is-after' : ''} onClick={() => app.setViewBefore(false)}>
+                After fixes
+              </button>
+            </span>
+          )}
         </div>
         <Caption text={caption} />
       </main>
@@ -215,7 +236,9 @@ export function App() {
               onRemove={() => app.removeDataCenter(activeDc.id)}
               showViolations={false}
               advice={
-                advice.length > 0 && (
+                <>
+                  {app.after && report && <FixResult report={report} before={app.before} after={app.after} upgraded={app.upgradedIds.length} />}
+                  {advice.length > 0 && (
                   <section className="gr-section">
                     <h3 className="gr-h3">
                       Assistant
@@ -230,7 +253,8 @@ export function App() {
                       ))}
                     </ul>
                   </section>
-                )
+                  )}
+                </>
               }
             />
             {activeDc.connectSiteId && <p className="inspector-note">Connects locally at 11kV (30 MW or less). Zoom in to see the district network.</p>}
@@ -263,12 +287,11 @@ export function App() {
           />
         </div>
         <div className="bottom-main">
-          <div className="bottom-problems">
-            <div className="bottom-head">
-              <span className="dock-title">{report ? 'What breaks' : `Loaded at ${stepToTime(app.step)}`}</span>
-              {overloads > 0 && <span className="bottom-count">{overloads} over rating</span>}
-              <span className="bottom-note dim">Ratings and the 132/11kV network are estimates from public data.</span>
-            </div>
+          <Dock
+            title={report ? 'What breaks' : `Loaded at ${stepToTime(app.step)}`}
+            className="bottom-problems"
+            aside={overloads > 0 ? <span className="bottom-count">{overloads} over rating</span> : undefined}
+          >
             <Problems
               grid={app.grid}
               problems={problems}
@@ -280,21 +303,75 @@ export function App() {
               onHover={(id) => setHoverIds(id ? [id] : null)}
               emptyText={report ? 'Nothing goes over its rating with this data center.' : `Nothing above 80% of its rating at ${stepToTime(app.step)}.`}
             />
-          </div>
-          <div className="bottom-chart">
-            <div className="bottom-head">
-              <span className="dock-title">Day chart</span>
-            </div>
-            {report && chartIds.length > 0 ? (
-              <div className="chart-wrap">
-                <UtilizationChart grid={app.baseGrid} before={app.before} after={app.after} elementIds={chartIds} currentStep={app.step} height={168} onStepClick={app.setStep} />
-              </div>
-            ) : (
-              <p className="dim pad">Load across the day for the elements a data center stresses.</p>
-            )}
-          </div>
+          </Dock>
+          <Dock title="Day chart" className="bottom-chart">
+            <DayChart app={app} report={report} ids={chartIds} allIds={(report?.violations ?? []).map((v) => v.elementId)} />
+          </Dock>
         </div>
       </section>
     </div>
+  );
+}
+
+/** The day chart; expanded, it grows to fill the workspace and plots up to five elements. */
+function DayChart({ app, report, ids, allIds }: { app: ReturnType<typeof useGridApp>; report: FeasibilityReport | null; ids: string[]; allIds: string[] }) {
+  const expanded = useDockExpanded();
+  const [height, setHeight] = useState(168);
+  useEffect(() => {
+    if (!expanded) return setHeight(168);
+    const fit = () => setHeight(Math.max(240, window.innerHeight - 140));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [expanded]);
+  if (!report || ids.length === 0) return <p className="dim pad">Load across the day for the elements a data center stresses.</p>;
+  return (
+    <div className="chart-wrap">
+      <UtilizationChart
+        grid={app.baseGrid}
+        before={app.before}
+        after={app.after}
+        elementIds={expanded ? allIds.slice(0, 5) : ids}
+        currentStep={app.step}
+        height={height}
+        onStepClick={app.setStep}
+      />
+    </div>
+  );
+}
+
+/** Shown in the inspector once fixes are applied: what changed, in one glance. */
+function FixResult({ report, before, after, upgraded }: { report: FeasibilityReport; before: SimulationResult; after: SimulationResult; upgraded: number }) {
+  const ids = report.violations.map((v) => v.elementId);
+  const worst = (sim: SimulationResult) => Math.max(0, ...ids.map((id) => sim.peakUtilization[id] ?? 0));
+  const b = worst(before);
+  const a = worst(after);
+  const resolved = report.violations.filter((v) => v.severity === 'overload' && (after.peakUtilization[v.elementId] ?? 0) <= 1).length;
+  const overloads = report.violations.filter((v) => v.severity === 'overload').length;
+  const clear = a <= 1 && after.steps.every((s) => s.unservedMw <= 0);
+  return (
+    <section className={`gr-section fix-result ${clear ? 'is-clear' : 'is-partial'}`}>
+      <h3 className="gr-h3">
+        Fixes applied
+        <span className="gr-h3__aside">{upgraded} assets changed, shown in teal</span>
+      </h3>
+      <div className="fix-result-row">
+        <span className="dim">Worst peak</span>
+        <span className="mono">
+          <span style={{ color: utilColor(b) }}>{fmtPct(b)}</span>
+          <span className="dim"> → </span>
+          <span className="fix-result-after" style={{ color: utilColor(a) }}>
+            {fmtPct(a)}
+          </span>
+        </span>
+      </div>
+      <div className="fix-result-row">
+        <span className="dim">Overloads resolved</span>
+        <span className="mono">
+          {resolved} / {overloads}
+        </span>
+      </div>
+      <p className="fix-result-note">{clear ? 'Every element stays within its rating all day.' : 'Some elements are still over their rating; see What breaks.'}</p>
+    </section>
   );
 }

@@ -25,6 +25,10 @@ export interface GridMapProps {
   onReady?: (api: GridMapApi) => void;
   /** Basemap style. Default 'dark'. Offline, any of them falls back to a bundled HK outline. */
   basemap?: Basemap;
+  /** Elements upgraded by applied fixes (node and line ids), drawn in teal. */
+  upgradedIds?: string[];
+  /** Colour transition time constant in ms; larger for one-off changes like applying fixes. Default 90. */
+  colorTransitionMs?: number;
   /** District (11kV) layer, shown from DISTRICT_MIN_ZOOM. Pass a stable object (useMemo). */
   district?: DistrictOverlay | null;
   className?: string;
@@ -32,7 +36,7 @@ export interface GridMapProps {
 
 /** Full-size map of the grid. Fills its parent, which must have a height. */
 export function GridMap(props: GridMapProps) {
-  const { grid, step, dataCenters, highlightIds, selectedId, basemap = 'dark', district, className } = props;
+  const { grid, step, dataCenters, highlightIds, selectedId, basemap = 'dark', district, upgradedIds, colorTransitionMs, className } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const ctrlRef = useRef<GridMapController | null>(null);
@@ -56,6 +60,8 @@ export function GridMap(props: GridMapProps) {
       ctrl.setHighlight(p.highlightIds);
       ctrl.setSelected(p.selectedId);
       ctrl.setDistrict(p.district ?? null);
+      ctrl.setUpgraded(p.upgradedIds);
+      ctrl.setTransitionMs(p.colorTransitionMs);
     }, 0);
     return () => {
       clearTimeout(timer);
@@ -64,6 +70,8 @@ export function GridMap(props: GridMapProps) {
     };
   }, []);
 
+  // Before setGrid/setStep, so a slower transition applies to the change it accompanies.
+  useEffect(() => ctrlRef.current?.setTransitionMs(colorTransitionMs), [colorTransitionMs]);
   useEffect(() => ctrlRef.current?.setBasemap(basemap), [basemap]);
   useEffect(() => ctrlRef.current?.setGrid(grid), [grid]);
   useEffect(() => ctrlRef.current?.setStep(step), [step]);
@@ -71,6 +79,7 @@ export function GridMap(props: GridMapProps) {
   useEffect(() => ctrlRef.current?.setHighlight(highlightIds), [highlightIds]);
   useEffect(() => ctrlRef.current?.setSelected(selectedId), [selectedId]);
   useEffect(() => ctrlRef.current?.setDistrict(district ?? null), [district]);
+  useEffect(() => ctrlRef.current?.setUpgraded(upgradedIds), [upgradedIds]);
 
   return (
     <div className={className ? `gm-root ${className}` : 'gm-root'}>

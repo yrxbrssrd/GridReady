@@ -191,6 +191,9 @@ button { font: inherit; color: inherit; }
 .gr-rec__title { font-size: 12px; line-height: 1.35; }
 .gr-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .gr-chip { padding: 0 5px; border: 1px solid var(--line-2); border-radius: var(--r); color: var(--muted); font-size: 10.5px; line-height: 16px; }
+.gr-rec.is-applied { box-shadow: inset 2px 0 0 #2dd4bf; background: rgba(45, 212, 191, 0.05); }
+.gr-rec.is-applied .gr-rec__icon { border-color: #2dd4bf; color: #2dd4bf; }
+.gr-chip--applied { border-color: #2dd4bf; color: #2dd4bf; }
 .gr-chip--mw { border-color: color-mix(in srgb, var(--ok) 50%, transparent); color: var(--ok); }
 
 .gr-totals { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border: 1px solid var(--line); }

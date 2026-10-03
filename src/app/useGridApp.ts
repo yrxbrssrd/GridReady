@@ -56,6 +56,8 @@ export function useGridApp() {
   const [evaluation, setEvaluation] = useState<Evaluation>(initialEvaluation);
   const [assessing, setAssessing] = useState(false);
   const [engineError, setEngineError] = useState<string | null>(null);
+  // With fixes applied, the map can still show the grid as it was, for before/after comparison.
+  const [viewBefore, setViewBefore] = useState(false);
 
   const scenario: Scenario = useMemo(
     () => ({ dayType, demandScale, dataCenters, outages: [] }),
@@ -101,7 +103,24 @@ export function useGridApp() {
   }, [scenario, activeDcId, fixesApplied, requestMw]);
 
   const { before, after, report, fixedGrid, fixedModel, hosting, cells } = evaluation;
-  const current = after ?? before;
+  const showingAfter = Boolean(after) && !viewBefore;
+  const current = showingAfter && after ? after : before;
+  const shownGrid = showingAfter ? fixedGrid : hkGrid;
+  const shownModel = showingAfter ? fixedModel : districtModel;
+
+  // Elements the applied fix set touches, drawn in teal on the map.
+  const upgradedIds = useMemo(() => {
+    if (!after || !report) return [];
+    const ids = new Set<string>();
+    for (const r of report.recommendations) {
+      if (r.kind === 'upgrade_substation' || r.kind === 'reinforce_line') {
+        if (r.targetId) ids.add(r.targetId);
+      } else if (r.kind === 'transfer_load' && r.endpoints) {
+        r.endpoints.forEach((id) => ids.add(id));
+      }
+    }
+    return [...ids];
+  }, [after, report]);
   const stepResult = current.steps[step] ?? null;
 
   const violationsByStep = useMemo(
@@ -120,10 +139,10 @@ export function useGridApp() {
   );
 
   // Per-step local states are cheap (416 sites) and stay on the main thread.
-  const states = useMemo(() => localStates(fixedModel, fixedGrid, scenario, current, step), [fixedModel, fixedGrid, scenario, current, step]);
+  const states = useMemo(() => localStates(shownModel, shownGrid, scenario, current, step), [shownModel, shownGrid, scenario, current, step]);
   const district: DistrictOverlay = useMemo(
-    () => ({ model: fixedModel, states, cells, siteHosting: hosting, requestMw }),
-    [fixedModel, states, cells, hosting, requestMw],
+    () => ({ model: shownModel, states, cells, siteHosting: hosting, requestMw }),
+    [shownModel, states, cells, hosting, requestMw],
   );
 
   useEffect(() => {
@@ -181,7 +200,10 @@ export function useGridApp() {
   }, []);
 
   return {
-    grid: fixedGrid,
+    grid: shownGrid,
+    viewBefore,
+    setViewBefore,
+    upgradedIds,
     baseGrid: hkGrid,
     scenario,
     dayType,
