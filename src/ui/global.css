@@ -1,31 +1,46 @@
+/* Design tokens. See memory/design.md. Flat, square, compact. */
 :root {
-  --bg: #0b0f14;
-  --panel: #121821;
-  --border: #1f2a37;
-  --text: #e6edf3;
-  --muted: #8b98a5;
-  --ok: #2ecc71;
-  --warn: #f5a623;
-  --bad: #ff4d4f;
-  --accent: #4da3ff;
+  --bg: #0d0f12;
+  --panel: #14171b;
+  --panel-2: #1a1e23;
+  --panel-3: #20252b;
+  --line: #262b31;
+  --line-2: #333941;
+  --text: #d6dbe1;
+  --muted: #8a929b;
+  --dim: #5f6770;
+  --accent: #4c9eff;
+  --accent-bg: rgba(76, 158, 255, 0.12);
+  --ok: #3fb950;
+  --warn: #d29922;
+  --bad: #f85149;
+  --ok-bg: rgba(63, 185, 80, 0.1);
+  --warn-bg: rgba(210, 153, 34, 0.1);
+  --bad-bg: rgba(248, 81, 73, 0.1);
+  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --r: 2px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t: 140ms;
 
-  --glass: rgba(16, 22, 30, 0.78);
-  --glass-strong: rgba(16, 22, 30, 0.92);
-  --hairline: rgba(255, 255, 255, 0.07);
-  --hairline-strong: rgba(255, 255, 255, 0.13);
-  --surface: rgba(255, 255, 255, 0.035);
-  --surface-hover: rgba(255, 255, 255, 0.07);
-  --dim: #5d6b7a;
-  --radius: 14px;
-  --radius-sm: 9px;
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Aliases kept for older component code. */
+  --surface: var(--panel-2);
+  --surface-hover: var(--panel-3);
+  --hairline: var(--line);
+  --hairline-strong: var(--line-2);
+  --radius: 0;
+  --radius-sm: var(--r);
 
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
+::selection { background: var(--accent-bg); }
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }

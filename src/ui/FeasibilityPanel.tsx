@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import type { DataCenter, DataCenterProfileId, FeasibilityReport, GridModel, Verdict } from '../types/grid';
+import type { Recommendation, DataCenter, DataCenterProfileId, FeasibilityReport, GridModel, Verdict } from '../types/grid';
 import { SEVERITY_COLORS } from './colors';
 import { elementName, fmtHkdM, fmtMonths, fmtMw, fmtPct, fmtWindow } from './format';
 import { IconAlert, IconArrowRight, IconBolt, IconCheck, IconPin, IconReset, IconTrash, IconX, KindIcon } from './icons';
@@ -28,6 +28,8 @@ const PROFILES: { id: DataCenterProfileId; label: string }[] = [
   { id: 'ai_training', label: 'AI training' },
   { id: 'cloud', label: 'Cloud' },
 ];
+
+const FIX_KINDS = new Set<Recommendation['kind']>(['transfer_load', 'upgrade_substation', 'reinforce_line', 'new_line']);
 
 const VERDICTS: Record<Verdict, { label: string; tone: 'ok' | 'warn' | 'bad'; icon: ReactNode }> = {
   feasible: { label: 'Feasible', tone: 'ok', icon: <IconCheck size={22} /> },
@@ -100,8 +102,10 @@ function ReportBody({
 }: FeasibilityPanelProps & { report: FeasibilityReport }) {
   const verdict = VERDICTS[report.verdict];
   const recs = report.recommendations;
-  const totalCost = recs.reduce((sum, r) => sum + r.costHkdM, 0);
-  const maxLead = recs.reduce((m, r) => Math.max(m, r.leadTimeMonths), 0);
+  // Totals cover the physical fix set only; phasing, relocation and storage are alternatives.
+  const fixSet = recs.filter((r) => FIX_KINDS.has(r.kind));
+  const totalCost = fixSet.reduce((sum, r) => sum + r.costHkdM, 0);
+  const maxLead = fixSet.reduce((m, r) => Math.max(m, r.leadTimeMonths), 0);
   const requested = dataCenter.capacityMw;
   const hosting = report.hostingCapacityMw;
   const scale = Math.max(requested, hosting, 1) * 1.08;
@@ -109,7 +113,7 @@ function ReportBody({
 
   let verdictNote: string;
   if (report.verdict === 'feasible') verdictNote = fixesApplied ? `With the fixes, the grid carries ${fmtMw(requested)} all day.` : `The grid carries ${fmtMw(requested)} here all day.`;
-  else if (report.verdict === 'feasible_with_upgrades') verdictNote = `${recs.length} ${recs.length === 1 ? 'upgrade' : 'upgrades'}, ${fmtHkdM(totalCost)}, about ${fmtMonths(maxLead)}.`;
+  else if (report.verdict === 'feasible_with_upgrades') verdictNote = `${fixSet.length} network ${fixSet.length === 1 ? 'fix' : 'fixes'}, ${fmtHkdM(totalCost)}, about ${fmtMonths(maxLead)}.`;
   else verdictNote = report.alternatives.length ? 'Too large for this site. Nearby sites can host it.' : 'Too large for this site.';
 
   return (
