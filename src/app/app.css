@@ -367,6 +367,8 @@
 .topnav { display: flex; gap: 2px; margin-right: 6px; }
 .topnav a { padding: 3px 8px; color: var(--muted); font-size: 12px; text-decoration: none; }
 .topnav a:hover { color: var(--text); background: var(--panel-2); }
+.home-link { padding: 3px 8px; margin-right: 4px; border: 1px solid var(--line); color: var(--muted); font-size: 12px; text-decoration: none; white-space: nowrap; }
+.home-link:hover { color: var(--text); border-color: var(--accent); }
 
 /* Verdict headline, ISA level 1. */
 .headline { padding: 12px 14px; border-bottom: 1px solid var(--line); border-left: 3px solid var(--ok); animation: dock-in 200ms var(--ease) both; }

@@ -182,6 +182,9 @@ export function App() {
                   else app.setFixesApplied(true);
                 }}
               />
+              <a className="home-link" href="https://kuular.site/" target="_top" title="Artem Kuular's site">
+                ← kuular.site
+              </a>
               <nav className="topnav" aria-label="Pages">
                 <a href={`${import.meta.env.BASE_URL}method/`}>How it works</a>
                 <a href={`${import.meta.env.BASE_URL}data/`}>Data</a>
